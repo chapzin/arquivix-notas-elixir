@@ -283,7 +283,7 @@ Changing plans and the billing portal exist only in the dashboard, so they are n
 | Option | Environment | Default |
 |---|---|---|
 | `:api_key` | `ARQUIVIX_API_KEY` | required |
-| `:base_url` | `ARQUIVIX_BASE_URL` | `https://api.notas.arquivix.com` |
+| `:base_url` | `ARQUIVIX_BASE_URL` | `https://api-notas.arquivix.com` |
 | `:prefix` | `ARQUIVIX_API_PREFIX` | `"v1"` |
 | `:receive_timeout` | none | 30_000 ms |
 | `:allow_insecure_http` | none | `false` (`http://` only for loopback and private hosts) |

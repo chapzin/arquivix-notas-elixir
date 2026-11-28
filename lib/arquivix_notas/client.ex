@@ -13,7 +13,7 @@ defmodule ArquivixNotas.Client do
     * `:api_key` - required unless `ARQUIVIX_API_KEY` is set. Sent as the
       `X-API-Key` header (never `Authorization: Bearer`).
     * `:base_url` - defaults to `ARQUIVIX_BASE_URL`, then to the public
-      `https://api.notas.arquivix.com`. Trailing slashes are stripped. Plain `http://`
+      `https://api-notas.arquivix.com`. Trailing slashes are stripped. Plain `http://`
       is only accepted for loopback/private hosts unless
       `allow_insecure_http: true`.
     * `:prefix` - API prefix segment, defaults to `ARQUIVIX_API_PREFIX` or
@@ -34,7 +34,7 @@ defmodule ArquivixNotas.Client do
 
   alias ArquivixNotas.HTTP
 
-  @default_base_url "https://api.notas.arquivix.com"
+  @default_base_url "https://api-notas.arquivix.com"
   @default_prefix "v1"
   @default_receive_timeout 30_000
 

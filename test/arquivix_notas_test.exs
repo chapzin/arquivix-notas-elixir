@@ -11,7 +11,7 @@ defmodule ArquivixNotasTest do
     client = ArquivixNotas.new(api_key: "arquivix_test_" <> String.duplicate("a", 40))
 
     assert %ArquivixNotas.Client{} = client
-    assert client.base_url == "https://api.notas.arquivix.com"
+    assert client.base_url == "https://api-notas.arquivix.com"
   end
 
   test "webhook events are the canonical 12" do

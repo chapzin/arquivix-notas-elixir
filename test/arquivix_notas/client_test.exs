@@ -42,7 +42,7 @@ defmodule ArquivixNotas.ClientTest do
   test "defaults to the public base URL and the v1 prefix" do
     client = Client.new(api_key: "arquivix_test_a")
 
-    assert client.base_url == "https://api.notas.arquivix.com"
+    assert client.base_url == "https://api-notas.arquivix.com"
     assert client.prefix == "v1"
     assert client.receive_timeout == 30_000
     assert client.allow_insecure_http == false

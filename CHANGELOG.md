@@ -2,6 +2,12 @@
 
 All notable changes to `arquivix_notas` are documented here.
 
+## Unreleased
+
+### Docs
+
+- README: "AI agents (MCP)" section with the one-line connection for Claude Code and Cursor, a sample prompt and the link to the prompt recipes.
+
 ## 0.3.0
 
 Follows the public API contract 0.3.0 (`spec/openapi.json`): all 94 operations are covered, and

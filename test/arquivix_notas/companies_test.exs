@@ -70,4 +70,23 @@ defmodule ArquivixNotas.CompaniesTest do
     assert request.method == :delete
     assert request.url == @base <> "/companies/comp_1"
   end
+
+  test "get keeps the agreement status no_national_issuer and any status it does not know yet" do
+    for status <- ["no_national_issuer", "status_from_the_future"] do
+      agreement = %{
+        "status" => status,
+        "agreementType" => nil,
+        "checkedAt" => "2026-12-03T12:00:00Z"
+      }
+
+      expect_request(
+        json_response(%{"data" => %{"id" => "comp_1", "municipalityAgreement" => agreement}})
+      )
+
+      assert {:ok, %{"municipalityAgreement" => %{"status" => ^status}}} =
+               Companies.get(client(), "comp_1")
+
+      assert assert_request().url == @base <> "/companies/comp_1"
+    end
+  end
 end

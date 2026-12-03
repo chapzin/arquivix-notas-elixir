@@ -89,15 +89,43 @@ defmodule ArquivixNotas.ApiV060Test do
 
     summary = %{
       "origem" => "externa",
+      "limite_base" => "producao",
       "faturado_por_origem" => %{"arquivix" => 1200, "externa" => 300}
     }
 
     expect_request(json_response(%{"data" => summary}))
 
-    assert {:ok, %{"faturado_por_origem" => %{"externa" => 300}}} =
+    assert {:ok, %{"faturado_por_origem" => %{"externa" => 300}, "limite_base" => "producao"}} =
              Companies.revenue_summary(client(), "c1", origem: "externa")
 
     assert assert_request().url =~ "origem=externa"
+  end
+
+  test "explained error with the screen to fix" do
+    invoice = %{
+      "id" => "i1",
+      "explainedError" => %{
+        "codigo" => "E0014",
+        "mensagem_leiga" => "Número já usado",
+        "campo" => "numeracao",
+        "tela" => "empresa.numeracao",
+        "onde_corrigir" => "Na página da empresa, em Numeração",
+        "acao" => "falar_com_suporte",
+        "reconhecido" => true,
+        "mensagem_original" => nil
+      }
+    }
+
+    expect_request(json_response(%{"data" => invoice}))
+
+    assert {:ok,
+            %{
+              "explainedError" => %{
+                "tela" => "empresa.numeracao",
+                "onde_corrigir" => "Na página da empresa, em Numeração",
+                "acao" => "falar_com_suporte"
+              }
+            }} = Invoices.get(client(), "i1")
   end
 
   test "devices and push preferences need a person" do

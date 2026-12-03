@@ -14,6 +14,8 @@ Follows the public API contract of `spec/openapi.json` (146 operations; `info.ve
 
 ### Added
 
+- `companies.revenue_summary` answers `limite_base` (`"producao"`): the limit fields count only production (`live`) notes.
+- `explainedError` of an invoice carries `tela` (panel screen to fix it) and `onde_corrigir`; `acao` may be `falar_com_suporte`.
 - Payment reminder: `Companies.get_payment_reminder/2` and `set_payment_reminder/3` (`/companies/{id}/payment-reminder`). Errors `ERROR_PAYMENT_REMINDER_DAYS_INVALID` and `ERROR_PAYMENT_REMINDER_REPLY_TO_INVALID`.
 - NFS-e issued elsewhere, read only: `ExternalInvoices.list`, `iterate` and `get` (`/external-invoices`). Cancelling or replacing one answers `409 ERROR_EXTERNAL_INVOICE_READ_ONLY`.
 - `Invoices.overview/2` takes `source:` (`arquivix`, `all`, `external`); the answer brings `"source"`.

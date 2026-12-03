@@ -77,7 +77,17 @@ defmodule ArquivixNotas.Resources.Invoices do
     Transport.request(client, :post, "/invoices/calculate", json: params)
   end
 
-  @doc "Reads an invoice (`GET /v1/invoices/:id`)."
+  @doc """
+  Reads an invoice (`GET /v1/invoices/:id`).
+
+  For an NFS-e with an error, `"explainedError"` explains it in plain
+  Portuguese: `"codigo"`, `"mensagem_leiga"`, `"campo"`, `"tela"` (the panel
+  screen where it is fixed: `"nota.cliente"`, `"nota.servico"`, `"nota.data"`,
+  `"empresa"`, `"empresa.numeracao"`, `"empresa.certificado"` or `nil`),
+  `"onde_corrigir"` (plain text or `nil`), `"acao"` (`"corrigir_campo"`,
+  `"tentar_depois"`, `"falar_com_contador"`, `"cadastrar_na_prefeitura"` or
+  `"falar_com_suporte"`), `"reconhecido"` and `"mensagem_original"`.
+  """
   @spec get(Client.t(), String.t()) :: {:ok, map()} | {:error, Error.t()}
   def get(client, id) do
     Transport.request(client, :get, "/invoices/#{Transport.segment(id)}")

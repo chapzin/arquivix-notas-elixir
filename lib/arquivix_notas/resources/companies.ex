@@ -80,7 +80,9 @@ defmodule ArquivixNotas.Resources.Companies do
   Option `origem:` is `"todas"` (default), `"arquivix"` (NFS-e issued here) or
   `"externa"` (issued elsewhere, imported from the national portal). It filters
   `"faturado_ano"`, `"por_mes"` and the tops; the limit fields always add both
-  origins.
+  origins. `"limite_base"` is `"producao"`: the limit fields count only
+  production (`live`) notes (with a test key they come from the production
+  company with the same CNPJ, or count 0).
   """
   @spec revenue_summary(Client.t(), String.t(), keyword()) :: {:ok, map()} | {:error, Error.t()}
   def revenue_summary(client, id, opts \\ []) do

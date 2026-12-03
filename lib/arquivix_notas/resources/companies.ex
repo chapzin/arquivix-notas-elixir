@@ -71,8 +71,10 @@ defmodule ArquivixNotas.Resources.Companies do
   (`GET /v1/companies/:id/revenue-summary`). Option: `year:` (default: the
   current one). Keys: `"faturado_ano"`, `"por_mes"` (12 months),
   `"limite_vigente"`, `"limite_regra"`, `"percentual_usado"`, `"projecao_ano"`,
-  `"faixa"` (`"ok"`, `"atencao"`, `"passou"` or `nil`), `"top_clientes"`,
-  `"top_servicos"`.
+  `"faixa"` (`"ok"`, `"atencao"`, `"passou"` or `nil`), `"excesso"`
+  (`"ate_20"`, `"acima_20"` or `nil`), `"excesso_efeito"` and
+  `"aviso_ano_anterior"` (Portuguese text or `nil`; all three are `nil` outside
+  the MEI), `"top_clientes"`, `"top_servicos"`.
   """
   @spec revenue_summary(Client.t(), String.t(), keyword()) :: {:ok, map()} | {:error, Error.t()}
   def revenue_summary(client, id, opts \\ []) do

@@ -63,4 +63,75 @@ defmodule ArquivixNotas.ApiV050Test do
     assert request.method == :put
     assert Jason.decode!(request.body) == %{"dasMeiReminder" => false}
   end
+
+  defp revenue_summary(overrides) do
+    Map.merge(
+      %{
+        "company_id" => "c1",
+        "year" => 2026,
+        "regime" => "MEI",
+        "faturado_ano" => 64_800,
+        "por_mes" => List.duplicate(5400, 12),
+        "limite_vigente" => 81_000,
+        "limite_regra" => "MEI: R$ 81.000,00",
+        "percentual_usado" => 80,
+        "projecao_ano" => 64_800,
+        "faixa" => "atencao",
+        "excesso" => nil,
+        "excesso_efeito" => nil,
+        "aviso_ano_anterior" => nil,
+        "top_clientes" => [],
+        "top_servicos" => []
+      },
+      overrides
+    )
+  end
+
+  test "revenue summary of a MEI above the limit carries the excess" do
+    efeito =
+      "Acima de 20% do limite: a empresa deixa de ser MEI desde 1º de janeiro (LC 123/2006, art. 18-A, §7º, III)."
+
+    aviso =
+      "Em 2025 o faturamento passou do limite do MEI: a empresa pode não ser mais MEI em 2026."
+
+    body =
+      revenue_summary(%{
+        "faturado_ano" => 102_000,
+        "percentual_usado" => 125.93,
+        "faixa" => "passou",
+        "excesso" => "acima_20",
+        "excesso_efeito" => efeito,
+        "aviso_ano_anterior" => aviso
+      })
+
+    expect_request(json_response(%{"data" => body}))
+
+    assert {:ok,
+            %{
+              "excesso" => "acima_20",
+              "excesso_efeito" => ^efeito,
+              "aviso_ano_anterior" => ^aviso
+            }} =
+             Companies.revenue_summary(client(), "c1", year: 2026)
+  end
+
+  test "revenue summary outside the MEI has no excess" do
+    body =
+      revenue_summary(%{
+        "regime" => "Simples Nacional",
+        "limite_vigente" => 4_800_000,
+        "percentual_usado" => 1.35,
+        "faixa" => "ok"
+      })
+
+    expect_request(json_response(%{"data" => body}))
+
+    assert {:ok,
+            %{
+              "regime" => "Simples Nacional",
+              "excesso" => nil,
+              "excesso_efeito" => nil,
+              "aviso_ano_anterior" => nil
+            }} = Companies.revenue_summary(client(), "c1")
+  end
 end

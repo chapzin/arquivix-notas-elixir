@@ -231,8 +231,8 @@ defmodule ArquivixNotas.OpenapiCoverageTest do
                           {op["operationId"], String.upcase(method), path, op}
                         end)
 
-  test "the vendored contract is 0.4.0 with 138 operations" do
-    assert @contract["info"]["version"] == "0.4.0"
+  test "the vendored contract is 0.5.0 with 138 operations" do
+    assert @contract["info"]["version"] == "0.5.0"
     assert length(@contract_operations) == 138
   end
 

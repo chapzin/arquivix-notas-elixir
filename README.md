@@ -119,6 +119,7 @@ The route allows 10 batches per minute per tenant (`429` with `Retry-After`).
 {:ok, resumo} = ArquivixNotas.Resources.Companies.revenue_summary(client, company_id, year: 2026)
 # resumo["faturado_ano"], resumo["limite_vigente"], resumo["percentual_usado"],
 # resumo["faixa"] ("ok", "atencao", "passou" or nil), resumo["por_mes"] (12 months)
+# resumo["excesso"] ("ate_20", "acima_20" or nil), resumo["excesso_efeito"], resumo["aviso_ano_anterior"] (MEI above the limit; all three null outside the MEI)
 ```
 
 `faixa` is `"ok"`, `"atencao"` (above 80%) or `"passou"`; it is `nil` when the regime has no limit.

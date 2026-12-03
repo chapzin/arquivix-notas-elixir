@@ -10,10 +10,11 @@ All notable changes to `arquivix_notas` are documented here.
 
 ## 0.5.0 (2026-12-03)
 
-Follows the public API contract of `spec/openapi.json` (138 operations, 51 webhook events; `info.version` is still 0.4.0).
+Follows the public API contract of `spec/openapi.json` (138 operations, 51 webhook events; `info.version` 0.5.0).
 
 ### Added
 
+- Revenue summary: `excesso` (`ate_20`, `acima_20` or null), `excesso_efeito` and `aviso_ano_anterior` (Portuguese text or null) for a MEI above the limit (LC 123/2006, art. 18-A, §7º); all three are null outside the MEI.
 - Pix, static by the company key, with no automatic reconciliation (a note is marked paid by hand): `Companies.get_pix_key|set_pix_key|delete_pix_key` (`/companies/{id}/pix-key`), `Invoices.pix|mark_paid|unmark_paid` (`GET /invoices/{id}/pix`, `POST` and `DELETE /invoices/{id}/paid`).
 - E-mail preferences (`GET`/`PUT /email-preferences`, `dasMeiReminder`): `EmailPreferences.get|update`.
 - Invoice fields: maps keep `viewedAt`, `paidAt`, `explainedError` and `pendencias` as the API sends them.

@@ -65,4 +65,35 @@ defmodule ArquivixNotas.Resources.Companies do
   defp list_query(opts) do
     [limit: Keyword.get(opts, :limit), cursor: Keyword.get(opts, :cursor)]
   end
+
+  @doc """
+  Revenue of the year against the MEI or Simples Nacional limit
+  (`GET /v1/companies/:id/revenue-summary`). Option: `year:` (default: the
+  current one). Keys: `"faturado_ano"`, `"por_mes"` (12 months),
+  `"limite_vigente"`, `"limite_regra"`, `"percentual_usado"`, `"projecao_ano"`,
+  `"faixa"` (`"ok"`, `"atencao"`, `"passou"` or `nil`), `"top_clientes"`,
+  `"top_servicos"`.
+  """
+  @spec revenue_summary(Client.t(), String.t(), keyword()) :: {:ok, map()} | {:error, Error.t()}
+  def revenue_summary(client, id, opts \\ []) do
+    Transport.request(client, :get, "/companies/#{Transport.segment(id)}/revenue-summary",
+      query: [year: Keyword.get(opts, :year)]
+    )
+  end
+
+  @doc "NF-e and NFC-e settings. Option `check` (`sefaz`) asks the SEFAZ again."
+  @spec get_nfe_settings(Client.t(), String.t(), keyword()) :: {:ok, map()} | {:error, Error.t()}
+  def get_nfe_settings(client, id, opts \\ []) do
+    Transport.request(client, :get, "/companies/#{Transport.segment(id)}/nfe-settings",
+      query: [check: Keyword.get(opts, :check)]
+    )
+  end
+
+  @doc "Saves the NF-e and NFC-e settings."
+  @spec update_nfe_settings(Client.t(), String.t(), map()) :: {:ok, map()} | {:error, Error.t()}
+  def update_nfe_settings(client, id, params) when is_map(params) do
+    Transport.request(client, :put, "/companies/#{Transport.segment(id)}/nfe-settings",
+      json: params
+    )
+  end
 end

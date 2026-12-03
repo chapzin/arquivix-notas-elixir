@@ -16,18 +16,51 @@ defmodule ArquivixNotas.Types.Webhook do
     "nfse.invoice.fiscal_discrepancy",
     "nfse.invoice.cancelled",
     "nfse.invoice.cancellation_rejected",
-    "nfse.invoice.taker_rejected"
+    "nfse.invoice.taker_rejected",
+    "nfe.document.authorized",
+    "nfe.document.rejected",
+    "nfe.document.denied",
+    "nfe.document.failed",
+    "nfe.document.reconciliation_required",
+    "nfe.document.manual_review",
+    "nfe.document.documents_ready",
+    "nfe.document.email_sent",
+    "nfe.document.email_failed",
+    "nfe.document.cancelled",
+    "nfe.document.cancellation_rejected",
+    "nfe.document.corrected",
+    "nfe.inutilization.completed",
+    "nfe.inutilization.rejected",
+    "nfce.document.authorized",
+    "nfce.document.rejected",
+    "nfce.document.denied",
+    "nfce.document.failed",
+    "nfce.document.reconciliation_required",
+    "nfce.document.manual_review",
+    "nfce.document.documents_ready",
+    "nfce.document.email_sent",
+    "nfce.document.email_failed",
+    "nfce.document.cancelled",
+    "nfce.document.cancellation_rejected",
+    "nfce.inutilization.completed",
+    "nfce.inutilization.rejected",
+    "nfce.contingency.deadline_near",
+    "nfe.contingency.entered",
+    "nfe.contingency.exited",
+    "cte.document.authorized",
+    "cte.document.rejected",
+    "cte.document.denied",
+    "cte.document.reconciliation_required",
+    "cte.document.manual_review",
+    "cte.document.cancelled",
+    "cte.document.cancellation_rejected",
+    "cte.document.corrected"
   ]
 
   @typedoc """
-  Webhook event wire value - one of the canonical 12 events from `events/0`:
-  `nfse.invoice.authorized`, `nfse.invoice.rejected`, `nfse.invoice.failed`,
-  `nfse.invoice.reconciliation_required`, `nfse.invoice.manual_review`,
-  `nfse.invoice.documents_ready`, `nfse.invoice.email_sent`,
-  `nfse.invoice.email_failed`, `nfse.invoice.fiscal_discrepancy`,
-  `nfse.invoice.cancelled`, `nfse.invoice.cancellation_rejected`,
-  `nfse.invoice.taker_rejected` (the customer rejected the invoice on the
-  portal). The
+  Webhook event wire value - one of the canonical 50 events from `events/0`
+  (`nfse.invoice.*`, `nfe.document.*`, `nfe.inutilization.*`, `nfce.*` and
+  `cte.document.*`). The
   `webhook.test` event is only sent by `Webhooks.test/2` and cannot be
   subscribed.
   """

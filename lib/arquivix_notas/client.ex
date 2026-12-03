@@ -122,9 +122,14 @@ defmodule ArquivixNotas.Client do
 
   defp fetch_prefix(opts) do
     case Keyword.get(opts, :prefix) do
-      nil -> @default_prefix
-      prefix when is_binary(prefix) -> String.trim(prefix, "/")
-      other -> raise ArgumentError, "ArquivixNotas: prefix must be a string, got: #{inspect(other)}"
+      nil ->
+        @default_prefix
+
+      prefix when is_binary(prefix) ->
+        String.trim(prefix, "/")
+
+      other ->
+        raise ArgumentError, "ArquivixNotas: prefix must be a string, got: #{inspect(other)}"
     end
   end
 

@@ -27,7 +27,7 @@ defmodule ArquivixNotas.Resources.Credits do
   Lists credit plans (`GET /v1/credits/plans`).
 
   Treat `"slug"` as an open string (`free`, `solo`, `equipe`, `empresa`,
-  `escala`, plus `self-hosted`); read the allowance from `"monthlyCreditAllowance"`.
+  `escala`); read the allowance from `"monthlyCreditAllowance"`.
   """
   @spec plans(Client.t(), [list_option()]) :: {:ok, Common.page()} | {:error, Error.t()}
   def plans(client, opts \\ []) do

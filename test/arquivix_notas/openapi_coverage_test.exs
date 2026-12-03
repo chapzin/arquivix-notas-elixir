@@ -21,6 +21,7 @@ defmodule ArquivixNotas.OpenapiCoverageTest do
     Cnpj,
     Companies,
     Credits,
+    Cte,
     Customers,
     DpsSequence,
     FiscalPortal,
@@ -52,6 +53,57 @@ defmodule ArquivixNotas.OpenapiCoverageTest do
   defp operations,
     do: %{
       "billing_getPlan" => &Billing.plan/1,
+      "certificates_procurador" => &Certificates.procurador(&1, "c1"),
+      "dpsSequence_check" => &DpsSequence.check(&1, "c1"),
+      "dpsSequence_confirm" => &DpsSequence.confirm(&1, "c1", last_number: 12),
+      "companies_getNfeSettings" => &Companies.get_nfe_settings(&1, "c1", check: "sefaz"),
+      "companies_updateNfeSettings" =>
+        &Companies.update_nfe_settings(&1, "c1", %{"stateRegistration" => "1"}),
+      "companies_revenueSummary" => &Companies.revenue_summary(&1, "c1", year: 2026),
+      "cte_list" => &Cte.list(&1, company_id: "c1"),
+      "cte_create" => &Cte.create(&1, %{"companyId" => "c1"}, idempotency_key: "k"),
+      "cte_get" => &Cte.get(&1, "t1"),
+      "cte_resubmit" => &Cte.resubmit(&1, "t1", %{"companyId" => "c1"}),
+      "cte_cancel" => &Cte.cancel(&1, "t1", "a long enough reason"),
+      "cte_correct" =>
+        &Cte.correct(&1, "t1", [%{"group" => "ide", "field" => "natOp", "value" => "Frete"}]),
+      "cte_discard" => &Cte.discard(&1, "t1"),
+      "cte_sync" => &Cte.sync(&1, "t1"),
+      "cte_listEvents" => &Cte.events(&1, "t1"),
+      "cte_downloadEventXml" => &Cte.event_xml(&1, "t1", "e1"),
+      "cte_downloadPdf" => &Cte.pdf(&1, "t1"),
+      "cte_downloadXml" => &Cte.xml(&1, "t1"),
+      "cte_readiness" => &Cte.readiness(&1, "c1"),
+      "integrationOperations_listPending" =>
+        &IntegrationOperations.list_pending(&1, environment: "test", limit: 10),
+      "integrationOperations_get" => &IntegrationOperations.get(&1, "o1"),
+      "integrationOperations_ignore" => &IntegrationOperations.ignore(&1, "o1", "duplicada"),
+      "integrationOperations_resolve" =>
+        &IntegrationOperations.resolve(&1, "o1", %{"sendEmail" => true}),
+      "invoices_resubmit" => &Invoices.resubmit(&1, "i1", %{"type" => "nfe"}),
+      "invoices_correct" => &Invoices.correct(&1, "i1", "corrige o endereco do destinatario"),
+      "invoices_discard" => &Invoices.discard(&1, "i1"),
+      "invoices_sync" => &Invoices.sync(&1, "i1"),
+      "invoices_downloadEventXml" => &Invoices.event_xml(&1, "i1", "e1"),
+      "invoices_getByExternalId" => &Invoices.get_by_external_id(&1, "ext-1"),
+      "invoices_listInutilizations" => &Invoices.list_inutilizations(&1, "nfe", company_id: "c1"),
+      "invoices_createInutilization" =>
+        &Invoices.create_inutilization(
+          &1,
+          %{
+            "type" => "nfe",
+            "companyId" => "c1",
+            "series" => 1,
+            "start" => 5,
+            "end" => 7,
+            "justification" => "numeracao pulada por erro"
+          },
+          idempotency_key: "k"
+        ),
+      "invoices_downloadInutilizationXml" => &Invoices.inutilization_xml(&1, "n1", "nfe"),
+      "invoices_numberGaps" => &Invoices.number_gaps(&1, "nfe", company_id: "c1"),
+      "invoices_numbering" => &Invoices.numbering(&1, "nfe", company_id: "c1"),
+      "invoices_validate" => &Invoices.validate(&1, %{"type" => "nfe"}, include_xml: true),
       "billing_getUsage" => &Billing.usage/1,
       "cnpj_lookup" => &Cnpj.lookup(&1, "11222333000181"),
       "companies_list" => &Companies.list/1,
@@ -167,9 +219,9 @@ defmodule ArquivixNotas.OpenapiCoverageTest do
                           {op["operationId"], String.upcase(method), path, op}
                         end)
 
-  test "the vendored contract is 0.3.0 with 94 operations" do
-    assert @contract["info"]["version"] == "0.3.0"
-    assert length(@contract_operations) == 94
+  test "the vendored contract is 0.4.0 with 129 operations" do
+    assert @contract["info"]["version"] == "0.4.0"
+    assert length(@contract_operations) == 129
   end
 
   test "every operationId of the contract is implemented, and nothing else is mapped" do

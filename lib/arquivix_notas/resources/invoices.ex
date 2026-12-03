@@ -116,8 +116,10 @@ defmodule ArquivixNotas.Resources.Invoices do
 
   @doc "Downloads the invoice PDF (`GET /v1/invoices/:id/pdf`) as raw bytes."
   @spec pdf(Client.t(), String.t()) :: {:ok, Invoice.download()} | {:error, Error.t()}
-  def pdf(client, id) do
-    Transport.request_raw(client, :get, "/invoices/#{Transport.segment(id)}/pdf")
+  def pdf(client, id, opts \\ []) do
+    Transport.request_raw(client, :get, "/invoices/#{Transport.segment(id)}/pdf",
+      query: [layout: Keyword.get(opts, :layout)]
+    )
   end
 
   @doc "Downloads the invoice XML (`GET /v1/invoices/:id/xml`) as raw bytes."
@@ -240,8 +242,105 @@ defmodule ArquivixNotas.Resources.Invoices do
       to: Keyword.get(opts, :to),
       externalId: Keyword.get(opts, :external_id),
       customerTaxId: Keyword.get(opts, :customer_tax_id),
+      type: Keyword.get(opts, :type),
+      origin: Keyword.get(opts, :origin),
       limit: Keyword.get(opts, :limit),
       cursor: Keyword.get(opts, :cursor)
     ]
+  end
+
+  @doc "Validates an NF-e or NFC-e without issuing it. Option: `include_xml: true`."
+  @spec validate(Client.t(), map(), keyword()) :: {:ok, map()} | {:error, Error.t()}
+  def validate(client, params, opts \\ []) when is_map(params) do
+    Transport.request(client, :post, "/invoices/validate",
+      json: params,
+      query: [includeXml: Keyword.get(opts, :include_xml)]
+    )
+  end
+
+  @spec get_by_external_id(Client.t(), String.t()) :: {:ok, map()} | {:error, Error.t()}
+  def get_by_external_id(client, external_id),
+    do: Transport.request(client, :get, "/invoices/external/#{Transport.segment(external_id)}")
+
+  @doc "Sends a rejected NF-e or NFC-e again with a corrected body."
+  @spec resubmit(Client.t(), String.t(), map()) :: {:ok, map()} | {:error, Error.t()}
+  def resubmit(client, id, params) when is_map(params),
+    do: Transport.request(client, :put, "/invoices/#{Transport.segment(id)}", json: params)
+
+  @doc "Correction letter of an authorized NF-e."
+  @spec correct(Client.t(), String.t(), String.t()) :: {:ok, map()} | {:error, Error.t()}
+  def correct(client, id, correction) do
+    Transport.request(client, :post, "/invoices/#{Transport.segment(id)}/corrections",
+      json: %{"correction" => correction}
+    )
+  end
+
+  @spec discard(Client.t(), String.t()) :: {:ok, map()} | {:error, Error.t()}
+  def discard(client, id),
+    do: Transport.request(client, :post, "/invoices/#{Transport.segment(id)}/discard")
+
+  @doc "Asks the SEFAZ again for a document without a final answer."
+  @spec sync(Client.t(), String.t()) :: {:ok, map()} | {:error, Error.t()}
+  def sync(client, id),
+    do: Transport.request(client, :post, "/invoices/#{Transport.segment(id)}/sync")
+
+  @spec event_xml(Client.t(), String.t(), String.t()) :: {:ok, map()} | {:error, Error.t()}
+  def event_xml(client, id, event_id) do
+    Transport.request_raw(
+      client,
+      :get,
+      "/invoices/#{Transport.segment(id)}/events/#{Transport.segment(event_id)}/xml"
+    )
+  end
+
+  @doc "Last number used in each series. `type` is `nfe` or `nfce`; option `company_id:`."
+  @spec numbering(Client.t(), String.t(), keyword()) :: {:ok, [map()]} | {:error, Error.t()}
+  def numbering(client, type, opts \\ []) do
+    Transport.request(client, :get, "/invoices/numbering",
+      query: [type: type, companyId: Keyword.get(opts, :company_id)]
+    )
+  end
+
+  @doc "Ranges of skipped numbers. `type` is `nfe` or `nfce`; option `company_id:`."
+  @spec number_gaps(Client.t(), String.t(), keyword()) :: {:ok, [map()]} | {:error, Error.t()}
+  def number_gaps(client, type, opts \\ []) do
+    Transport.request(client, :get, "/invoices/number-gaps",
+      query: [type: type, companyId: Keyword.get(opts, :company_id)]
+    )
+  end
+
+  @doc """
+  Inutilizes a range of numbers. Params: `"type"`, `"companyId"`, `"series"`,
+  `"start"`, `"end"`, `"justification"`. Pass `idempotency_key:` to retry safely.
+  """
+  @spec create_inutilization(Client.t(), map(), keyword()) :: {:ok, map()} | {:error, Error.t()}
+  def create_inutilization(client, params, opts \\ []) when is_map(params) do
+    Transport.request(client, :post, "/invoices/inutilizations",
+      json: params,
+      idempotency_key: Keyword.get(opts, :idempotency_key)
+    )
+  end
+
+  @doc "Lists inutilizations of `type`. Options: `company_id:`, `status:`, `limit:`, `cursor:`."
+  @spec list_inutilizations(Client.t(), String.t(), keyword()) ::
+          {:ok, Common.page()} | {:error, Error.t()}
+  def list_inutilizations(client, type, opts \\ []) do
+    query = [
+      type: type,
+      companyId: Keyword.get(opts, :company_id),
+      status: Keyword.get(opts, :status),
+      limit: Keyword.get(opts, :limit),
+      cursor: Keyword.get(opts, :cursor)
+    ]
+
+    Transport.list(client, "/invoices/inutilizations", query, :raw)
+  end
+
+  @spec inutilization_xml(Client.t(), String.t(), String.t()) ::
+          {:ok, map()} | {:error, Error.t()}
+  def inutilization_xml(client, id, type) do
+    Transport.request_raw(client, :get, "/invoices/inutilizations/#{Transport.segment(id)}/xml",
+      query: [type: type]
+    )
   end
 end

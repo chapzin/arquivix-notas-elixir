@@ -73,12 +73,17 @@ defmodule ArquivixNotas.Resources.Schedules do
   defp path(id), do: "/schedules/#{Transport.segment(id)}"
 
   defp page_query(opts),
-    do: [limit: Keyword.get(opts, :limit), cursor: Keyword.get(opts, :cursor)]
+    do: [
+      type: Keyword.get(opts, :type),
+      limit: Keyword.get(opts, :limit),
+      cursor: Keyword.get(opts, :cursor)
+    ]
 
   defp list_query(opts) do
     [
       status: Keyword.get(opts, :status),
       companyId: Keyword.get(opts, :company_id),
+      type: Keyword.get(opts, :type),
       limit: Keyword.get(opts, :limit),
       cursor: Keyword.get(opts, :cursor)
     ]

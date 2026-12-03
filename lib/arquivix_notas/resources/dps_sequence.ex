@@ -20,4 +20,23 @@ defmodule ArquivixNotas.Resources.DpsSequence do
   end
 
   defp path(company_id), do: "/companies/#{Transport.segment(company_id)}/dps-sequence"
+
+  @doc "Asks the government which DPS numbers are already used, from the next one on."
+  @spec check(Client.t(), String.t()) :: {:ok, map()} | {:error, Error.t()}
+  def check(client, company_id),
+    do: Transport.request(client, :post, path(company_id) <> "/check")
+
+  @doc "Confirms the numbering after `check/2`. Option: `last_number:` (default: the suggested one)."
+  @spec confirm(Client.t(), String.t(), keyword()) :: {:ok, map()} | {:error, Error.t()}
+  def confirm(client, company_id, opts \\ []) do
+    case Keyword.get(opts, :last_number) do
+      nil ->
+        Transport.request(client, :post, path(company_id) <> "/confirm")
+
+      n ->
+        Transport.request(client, :post, path(company_id) <> "/confirm",
+          json: %{"lastNumber" => n}
+        )
+    end
+  end
 end

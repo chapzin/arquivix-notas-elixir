@@ -14,7 +14,7 @@ defmodule ArquivixNotas.Types.Billing do
     Wire shape of `GET /billing/plan`. `plan`, `subscription` and `usage` are
     plain JSON snake_case string-keyed objects:
 
-      * `plan` - `slug` (`free`, `self-hosted`, `solo`, `equipe`, `empresa`,
+      * `plan` - `slug` (`free`, `solo`, `equipe`, `empresa`,
         `escala`), `name`, `monthly_allowance`, `daily_limit`,
         `max_active_companies`, `monthly_price_cents`
       * `subscription` - `status`, `paid_until`, `cancel_at_period_end`,

@@ -58,6 +58,10 @@ defmodule ArquivixNotas.Resources.Webhooks.Deliveries do
     [
       hours: Keyword.get(opts, :hours),
       environment: Keyword.get(opts, :environment),
+      invoice_id: Keyword.get(opts, :invoice_id),
+      document_id: Keyword.get(opts, :document_id),
+      event_type: Keyword.get(opts, :event_type),
+      status: Keyword.get(opts, :status),
       limit: Keyword.get(opts, :limit),
       cursor: Keyword.get(opts, :cursor)
     ]

@@ -89,4 +89,14 @@ defmodule ArquivixNotas.Resources.Certificates do
 
     {body, "multipart/form-data; boundary=#{boundary}"}
   end
+
+  @doc "Whether a procurador certificate can sign for the company (`available`, `taxId`, `companyProxy`)."
+  @spec procurador(Client.t(), String.t()) :: {:ok, map()} | {:error, Error.t()}
+  def procurador(client, company_id) do
+    Transport.request(
+      client,
+      :get,
+      "/companies/#{Transport.segment(company_id)}/certificates/procurador"
+    )
+  end
 end

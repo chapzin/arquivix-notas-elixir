@@ -4,7 +4,7 @@ defmodule ArquivixNotasTest do
   alias ArquivixNotas.Types.Webhook
 
   test "exposes the package version" do
-    assert ArquivixNotas.version() == "0.3.0"
+    assert ArquivixNotas.version() == "0.4.0"
   end
 
   test "new/1 builds a configured client" do
@@ -18,7 +18,7 @@ defmodule ArquivixNotasTest do
     events = Webhook.events()
 
     assert is_list(events)
-    assert length(events) == 12
+    assert length(events) == 50
     assert Enum.all?(events, &is_binary/1)
     assert "nfse.invoice.fiscal_discrepancy" in events
     assert "nfse.invoice.cancelled" in events
@@ -37,41 +37,64 @@ defmodule ArquivixNotasTest do
              [
                create: 2,
                get: 2,
+               get_nfe_settings: 2,
+               get_nfe_settings: 3,
                iterate: 1,
                iterate: 2,
                list: 1,
                list: 2,
                remove: 2,
-               update: 3
+               revenue_summary: 2,
+               revenue_summary: 3,
+               update: 3,
+               update_nfe_settings: 3
              ]
 
     assert public_functions(ArquivixNotas.Resources.Certificates) ==
-             [list: 2, list: 3, remove: 3, upload: 4, upload: 5]
+             [list: 2, list: 3, procurador: 2, remove: 3, upload: 4, upload: 5]
 
     assert public_functions(ArquivixNotas.Resources.Invoices) ==
              [
                calculate: 2,
                cancel: 3,
                cancel: 4,
+               correct: 3,
                create: 2,
                create: 3,
                create_batch: 2,
+               create_inutilization: 2,
+               create_inutilization: 3,
+               discard: 2,
                download_url: 3,
+               event_xml: 3,
                events: 2,
                events: 3,
                get: 2,
+               get_by_external_id: 2,
+               inutilization_xml: 3,
                iterate: 1,
                iterate: 2,
                list: 1,
                list: 2,
+               list_inutilizations: 2,
+               list_inutilizations: 3,
+               number_gaps: 2,
+               number_gaps: 3,
+               numbering: 2,
+               numbering: 3,
                overview: 1,
                overview: 2,
                pdf: 2,
+               pdf: 3,
+               resubmit: 3,
                review: 3,
                send_email: 2,
                send_email: 3,
                substitute: 3,
                substitute: 4,
+               sync: 2,
+               validate: 2,
+               validate: 3,
                xml: 2
              ]
 

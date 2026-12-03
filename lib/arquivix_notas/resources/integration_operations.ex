@@ -17,4 +17,25 @@ defmodule ArquivixNotas.Resources.IntegrationOperations do
   def retry(client, id), do: Transport.request(client, :post, path(id) <> "/retry")
 
   defp path(id), do: "/integrations/operations/#{Transport.segment(id)}"
+
+  @doc "Operations waiting for an action. Options: `environment:` (`test`/`live`), `limit:`."
+  @spec list_pending(Client.t(), keyword()) :: {:ok, [map()]} | {:error, Error.t()}
+  def list_pending(client, opts \\ []) do
+    Transport.request(client, :get, "/integrations/operations",
+      query: [environment: Keyword.get(opts, :environment), limit: Keyword.get(opts, :limit)]
+    )
+  end
+
+  @spec get(Client.t(), String.t()) :: {:ok, map()} | {:error, Error.t()}
+  def get(client, id), do: Transport.request(client, :get, path(id))
+
+  @doc "Ignores an operation; the reason is required."
+  @spec ignore(Client.t(), String.t(), String.t()) :: {:ok, map()} | {:error, Error.t()}
+  def ignore(client, id, reason),
+    do: Transport.request(client, :post, path(id) <> "/ignore", json: %{"reason" => reason})
+
+  @doc "Resolves an operation. Params (all optional): `customer`, `sendEmail`, `service`."
+  @spec resolve(Client.t(), String.t(), map()) :: {:ok, map()} | {:error, Error.t()}
+  def resolve(client, id, params \\ %{}) when is_map(params),
+    do: Transport.request(client, :post, path(id) <> "/resolve", json: params)
 end

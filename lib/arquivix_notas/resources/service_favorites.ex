@@ -11,10 +11,10 @@ defmodule ArquivixNotas.Resources.ServiceFavorites do
 
   alias ArquivixNotas.{Client, Error, Transport}
 
-  @doc "Lists the favorite services of a company."
-  @spec list(Client.t(), String.t()) :: {:ok, [map()]} | {:error, Error.t()}
-  def list(client, company_id) do
-    Transport.request(client, :get, base(company_id))
+  @doc "Lists the favorites of a company. Option: `kind:` (`service` or `product`)."
+  @spec list(Client.t(), String.t(), keyword()) :: {:ok, [map()]} | {:error, Error.t()}
+  def list(client, company_id, opts \\ []) do
+    Transport.request(client, :get, base(company_id), query: [kind: Keyword.get(opts, :kind)])
   end
 
   @doc """

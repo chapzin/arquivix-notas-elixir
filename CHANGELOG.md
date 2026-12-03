@@ -8,6 +8,21 @@ All notable changes to `arquivix_notas` are documented here.
 
 - README: "AI agents (MCP)" section with the one-line connection for Claude Code and Cursor, a sample prompt and the link to the prompt recipes.
 
+## 0.4.0
+
+Follows the API contract 0.4.0 (129 operations, `spec/openapi.json`).
+
+### Added
+
+- `Companies.revenue_summary(client, id, year: 2026)` (`companies_revenueSummary`): revenue of the year against the MEI or Simples Nacional limit.
+- NF-e and NFC-e (homologação): `Companies.get_nfe_settings/update_nfe_settings`, `Invoices.validate`, `get_by_external_id`, `resubmit`, `correct`, `discard`, `sync`, `event_xml`, `pdf(client, id, layout: ...)`, `numbering`, `number_gaps`, `create_inutilization`, `list_inutilizations`, `inutilization_xml`.
+- CT-e (homologação): `ArquivixNotas.Resources.Cte` with readiness, create, list, iterate, get, resubmit, cancel, correct, discard, sync, events, event_xml, pdf and xml.
+- `Certificates.procurador`, `DpsSequence.check/confirm`, `IntegrationOperations.list_pending/get/ignore/resolve`.
+- New filters: `type` and `origin` on invoices, `type` on schedules and schedule runs, `kind` on service favorites, `invoice_id`, `document_id`, `event_type` and `status` on webhook deliveries.
+- `ArquivixNotas.Webhook` lists the 50 events of the contract.
+- Preview: `ArquivixNotas.Resources.ServiceCodes.suggest(client, q, company_id: ...)` (`GET /service-codes/suggest`), outside the coverage table until it enters the published contract.
+- README.pt-BR.md.
+
 ## 0.3.0
 
 Follows the public API contract 0.3.0 (`spec/openapi.json`): all 94 operations are covered, and
@@ -30,7 +45,7 @@ Follows the public API contract 0.3.0 (`spec/openapi.json`): all 94 operations a
 ### Breaking
 
 - **Plan slugs** `developer`, `growth`, `scale` and `volume` are gone. They are now `free`,
-  `solo`, `equipe`, `empresa` and `escala` (plus `self-hosted`). Treat the slug as an open string.
+  `solo`, `equipe`, `empresa` and `escala`. Treat the slug as an open string.
 - **`Invoices.create/3` with `"options" => %{"type" => "SCHEDULE"}`** no longer answers with an invoice:
   `{:ok, data}` is a schedule (snake_case fields). `"RECURRING"` (with `"recurrence"`) is new and
   answers the same way. Follow the schedule with `Schedules`.

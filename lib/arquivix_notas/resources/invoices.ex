@@ -212,12 +212,17 @@ defmodule ArquivixNotas.Resources.Invoices do
   @doc """
   Counts and totals of the tenant's invoices (`GET /v1/invoices/overview`).
 
-  `period:` is `"7d"` (default) or `"30d"`.
+  `period:` is `"7d"` (default) or `"30d"`. `source:` is `"arquivix"`
+  (default, only the notes issued here), `"all"` (also the NFS-e the company
+  issued elsewhere, imported from the national portal) or `"external"`. An
+  external note comes in `"recentInvoices"` as a read only short line with
+  `"source" => "external"`.
   """
-  @spec overview(Client.t(), [{:period, String.t()}]) :: {:ok, map()} | {:error, Error.t()}
+  @spec overview(Client.t(), [{:period, String.t()} | {:source, String.t()}]) ::
+          {:ok, map()} | {:error, Error.t()}
   def overview(client, opts \\ []) do
     Transport.request(client, :get, "/invoices/overview",
-      query: [period: Keyword.get(opts, :period)]
+      query: [period: Keyword.get(opts, :period), source: Keyword.get(opts, :source)]
     )
   end
 

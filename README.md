@@ -10,14 +10,14 @@ Elixir SDK for the [Arquivix](https://notas.arquivix.com) NFS-e API. Register co
 
 Status: NFS-e is in production. NF-e, NFC-e and CT-e work in homologação (test) only for now; production comes soon. Regimes: MEI and Simples Nacional. Pix: each note carries a static Pix with the company key; there is no automatic reconciliation and a note is marked paid by hand. Em português: [README.pt-BR.md](README.pt-BR.md).
 
-Covers the 138 operations of the public API contract 0.4.0 (<https://notas.arquivix.com/openapi.json>). Full API reference: <https://notas.arquivix.com/en/docs>.
+Covers the 146 operations of the public API contract 0.6.0 (<https://notas.arquivix.com/openapi.json>). Full API reference: <https://notas.arquivix.com/en/docs>.
 
 ## Installation
 
 ```elixir
 def deps do
   [
-    {:arquivix_notas, "~> 0.5.0"}
+    {:arquivix_notas, "~> 0.6.0"}
   ]
 end
 ```
@@ -122,7 +122,12 @@ The route allows 10 batches per minute per tenant (`429` with `Retry-After`).
 # resumo["excesso"] ("ate_20", "acima_20" or nil), resumo["excesso_efeito"], resumo["aviso_ano_anterior"] (MEI above the limit; all three null outside the MEI)
 ```
 
-`faixa` is `"ok"`, `"atencao"` (above 80%) or `"passou"`; it is `nil` when the regime has no limit.
+`faixa` is `"ok"`, `"atencao"` (above 80%) or `"passou"`; it is `nil` when the regime has no limit. NFS-e the company issued outside Arquivix Notas, imported from the national portal, count too: `origem:` (`"todas"`, `"arquivix"` or `"externa"`) filters `faturado_ano`, `por_mes` and the tops, `faturado_por_origem` always brings both totals, and the limit fields always add both origins.
+
+```elixir
+{:ok, externa} = ArquivixNotas.Resources.Companies.revenue_summary(client, company_id, year: 2026, origem: "externa")
+# externa["faturado_por_origem"]["arquivix"], externa["faturado_por_origem"]["externa"]
+```
 
 ### NF-e, NFC-e and CT-e (homologação)
 
@@ -162,6 +167,35 @@ alias ArquivixNotas.Resources.{Companies, Invoices}
 
 ```elixir
 {:ok, _} = ArquivixNotas.Resources.EmailPreferences.update(client, false)
+```
+
+### Payment reminder
+
+Off by default. When on, the customer of each NFS-e issued from then on gets at most 2 e-mails with the Pix QR Code, the copia e cola and the link of the note, `"daysAfterIssue"` days after the issue (1 to 30, default 3), while the note is authorized and not marked paid and the company has a Pix key. The customer can stop them from the link in the e-mail. `"replyTo" => nil` sends the replies to the account owner.
+
+```elixir
+{:ok, reminder} =
+  ArquivixNotas.Resources.Companies.set_payment_reminder(client, company_id, %{"enabled" => true, "daysAfterIssue" => 3})
+# reminder["maxReminders"] == 2; errors PAYMENT_REMINDER_DAYS_INVALID, PAYMENT_REMINDER_REPLY_TO_INVALID
+```
+
+### NFS-e issued elsewhere (read only)
+
+NFS-e the company issued outside Arquivix Notas (`"direction" => "issued"`) or received as taker (`"received"`), imported from the national portal. They cannot be cancelled or replaced here: `Invoices.cancel` or `Invoices.substitute` with their id answers `409 EXTERNAL_INVOICE_READ_ONLY`. `Invoices.overview(client, source: "all")` also shows them, as read only lines with `"source" => "external"`.
+
+```elixir
+{:ok, notes} = ArquivixNotas.Resources.ExternalInvoices.iterate(client, company_id: company_id, direction: "issued", year: 2026)
+Enum.each(notes, fn note -> IO.puts("#{note["nfseNumber"]} #{note["amount"]}") end)
+```
+
+### Push notices (apps)
+
+`Devices` and `NotificationPreferences` belong to a signed-in person (session or OAuth token of the app): called with an API key they answer `403 USER_REQUIRED`.
+
+```elixir
+{:ok, device} = ArquivixNotas.Resources.Devices.register(client, fcm_token, "android") # the token is never answered back
+{:ok, _} = ArquivixNotas.Resources.NotificationPreferences.update(client, %{"invoiceViewed" => false})
+{:ok, _} = ArquivixNotas.Resources.Devices.delete(client, device["id"])
 ```
 
 ### Cancel an invoice
@@ -327,7 +361,7 @@ Em português: conecte o Claude Code ou o Cursor com o comando acima e peça a n
 
 | Resource | Operations |
 |---|---|
-| `ArquivixNotas.Resources.Companies` | `create`, `list`, `iterate`, `get`, `update`, `remove`, `revenue_summary`, `get_nfe_settings`, `update_nfe_settings`, `get_pix_key`, `set_pix_key`, `delete_pix_key` |
+| `ArquivixNotas.Resources.Companies` | `create`, `list`, `iterate`, `get`, `update`, `remove`, `revenue_summary`, `get_nfe_settings`, `update_nfe_settings`, `get_pix_key`, `set_pix_key`, `delete_pix_key`, `get_payment_reminder`, `set_payment_reminder` |
 | `ArquivixNotas.Resources.Certificates` | `upload`, `list`, `remove`, `procurador` |
 | `ArquivixNotas.Resources.Invoices` | `create`, `create_batch`, `calculate`, `get`, `list`, `iterate`, `events`, `pdf`, `xml`, `download_url`, `send_email`, `cancel`, `substitute`, `overview`, `review`, `validate`, `get_by_external_id`, `resubmit`, `correct`, `discard`, `sync`, `event_xml`, `numbering`, `number_gaps`, `create_inutilization`, `list_inutilizations`, `inutilization_xml`, `pix`, `mark_paid`, `unmark_paid` |
 | `ArquivixNotas.Resources.Cte` | `readiness`, `create`, `list`, `iterate`, `get`, `resubmit`, `cancel`, `correct`, `discard`, `sync`, `events`, `event_xml`, `pdf`, `xml` |
@@ -352,6 +386,9 @@ Em português: conecte o Claude Code ou o Cursor com o comando acima e peça a n
 | `ArquivixNotas.Resources.Health` | `live` (and `ready`, which is not part of the contract) |
 | `ArquivixNotas.Resources.ServiceCodes` | `suggest` |
 | `ArquivixNotas.Resources.EmailPreferences` | `get`, `update` |
+| `ArquivixNotas.Resources.ExternalInvoices` | `list`, `iterate`, `get` |
+| `ArquivixNotas.Resources.Devices` | `register`, `delete` |
+| `ArquivixNotas.Resources.NotificationPreferences` | `get`, `update` |
 | `ArquivixNotas.Resources.Plans` | `list`, `get` (public price catalog, no API key), `quote` |
 
 Changing plans and the billing portal exist only in the dashboard, so they are not in the SDK. `ArquivixNotas.Types.*` documents every wire type with `defstruct` and `@type`.

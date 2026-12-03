@@ -4,14 +4,14 @@
 
 Situação: a NFS-e está em produção. NF-e, NFC-e e CT-e funcionam por enquanto só em homologação (teste); a produção vem em breve. Regimes: MEI e Simples Nacional. Pix: estático pela chave da empresa, sem conciliação automática; a nota é marcada como paga à mão.
 
-Contrato: OpenAPI 0.4.0, 138 operações, cópia em [`spec/openapi.json`](spec/openapi.json). Toda operação tem método, e o teste de cobertura confere. A lista completa de recursos e métodos está no [README.md](README.md).
+Contrato: OpenAPI 0.6.0, 146 operações, cópia em [`spec/openapi.json`](spec/openapi.json). Toda operação tem método, e o teste de cobertura confere. A lista completa de recursos e métodos está no [README.md](README.md).
 
 ## Instalação
 
 ```bash
 def deps do
   [
-    {:arquivix_notas, "~> 0.5.0"}
+    {:arquivix_notas, "~> 0.6.0"}
   ]
 end
 ```
@@ -35,7 +35,12 @@ client = ArquivixNotas.new(api_key: "arquivix_test_...")  # ou ARQUIVIX_API_KEY
 # resumo["excesso"] ("ate_20", "acima_20" ou nil), resumo["excesso_efeito"], resumo["aviso_ano_anterior"] (MEI acima do limite; os três nulos fora do MEI)
 ```
 
-Soma as NFS-e autorizadas do ano pela data de competência e compara com o limite do regime. Sem o ano, usa o ano corrente. `faixa` vale `ok`, `atencao` (a partir de 80% do limite), `passou` ou nulo quando não há limite.
+Soma as NFS-e autorizadas do ano pela data de competência e compara com o limite do regime. Sem o ano, usa o ano corrente. `faixa` vale `ok`, `atencao` (a partir de 80% do limite), `passou` ou nulo quando não há limite. As NFS-e que a empresa emitiu fora do Arquivix Notas, importadas do portal nacional, também contam: `origem:` (`"todas"`, `"arquivix"` ou `"externa"`) filtra `faturado_ano`, `por_mes` e os tops; `faturado_por_origem` traz sempre os dois totais, e os campos do limite somam sempre as duas origens.
+
+```elixir
+{:ok, externa} = ArquivixNotas.Resources.Companies.revenue_summary(client, company_id, year: 2026, origem: "externa")
+# externa["faturado_por_origem"]["arquivix"], externa["faturado_por_origem"]["externa"]
+```
 
 ## NF-e, NFC-e e CT-e (homologação)
 
@@ -75,4 +80,33 @@ alias ArquivixNotas.Resources.{Companies, Invoices}
 
 ```elixir
 {:ok, _} = ArquivixNotas.Resources.EmailPreferences.update(client, false)
+```
+
+## Lembrete de cobrança
+
+Desligado por padrão. Ligado, o tomador de cada NFS-e emitida dali em diante recebe no máximo 2 e-mails com o QR Code do Pix, o copia e cola e o link da nota, `"daysAfterIssue"` dias depois da emissão (1 a 30, padrão 3), enquanto a nota estiver autorizada e não marcada como paga e a empresa tiver chave Pix. O tomador pode parar pelo link do e-mail. `"replyTo" => nil` manda as respostas para o dono da conta.
+
+```elixir
+{:ok, lembrete} =
+  ArquivixNotas.Resources.Companies.set_payment_reminder(client, company_id, %{"enabled" => true, "daysAfterIssue" => 3})
+# lembrete["maxReminders"] == 2; erros PAYMENT_REMINDER_DAYS_INVALID, PAYMENT_REMINDER_REPLY_TO_INVALID
+```
+
+## NFS-e emitidas fora (somente leitura)
+
+NFS-e que a empresa emitiu fora do Arquivix Notas (`"direction" => "issued"`) ou recebeu como tomadora (`"received"`), importadas do portal nacional. Não se cancelam nem se substituem aqui: `Invoices.cancel` ou `Invoices.substitute` com o id delas responde `409 EXTERNAL_INVOICE_READ_ONLY`. `Invoices.overview(client, source: "all")` também as mostra, como linhas de leitura com `"source" => "external"`.
+
+```elixir
+{:ok, notas} = ArquivixNotas.Resources.ExternalInvoices.iterate(client, company_id: company_id, direction: "issued", year: 2026)
+Enum.each(notas, fn nota -> IO.puts("#{nota["nfseNumber"]} #{nota["amount"]}") end)
+```
+
+## Notificações push (apps)
+
+`Devices` e `NotificationPreferences` pertencem a uma pessoa logada (sessão ou token OAuth do app): chamados com chave de API, respondem `403 USER_REQUIRED`.
+
+```elixir
+{:ok, aparelho} = ArquivixNotas.Resources.Devices.register(client, token_fcm, "android") # o token nunca volta na resposta
+{:ok, _} = ArquivixNotas.Resources.NotificationPreferences.update(client, %{"invoiceViewed" => false})
+{:ok, _} = ArquivixNotas.Resources.Devices.delete(client, aparelho["id"])
 ```

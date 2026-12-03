@@ -74,14 +74,47 @@ defmodule ArquivixNotas.Resources.Companies do
   `"faixa"` (`"ok"`, `"atencao"`, `"passou"` or `nil`), `"excesso"`
   (`"ate_20"`, `"acima_20"` or `nil`), `"excesso_efeito"` and
   `"aviso_ano_anterior"` (Portuguese text or `nil`; all three are `nil` outside
-  the MEI), `"top_clientes"`, `"top_servicos"`.
+  the MEI), `"top_clientes"`, `"top_servicos"`, `"origem"` and
+  `"faturado_por_origem"` (`"arquivix"`, `"externa"`: year total of each origin).
+
+  Option `origem:` is `"todas"` (default), `"arquivix"` (NFS-e issued here) or
+  `"externa"` (issued elsewhere, imported from the national portal). It filters
+  `"faturado_ano"`, `"por_mes"` and the tops; the limit fields always add both
+  origins.
   """
   @spec revenue_summary(Client.t(), String.t(), keyword()) :: {:ok, map()} | {:error, Error.t()}
   def revenue_summary(client, id, opts \\ []) do
     Transport.request(client, :get, "/companies/#{Transport.segment(id)}/revenue-summary",
-      query: [year: Keyword.get(opts, :year)]
+      query: [year: Keyword.get(opts, :year), origem: Keyword.get(opts, :origem)]
     )
   end
+
+  @doc """
+  Payment reminder of the customers by e-mail
+  (`GET /v1/companies/:id/payment-reminder`). Keys: `"enabled"`,
+  `"daysAfterIssue"`, `"maxReminders"` (2), `"replyTo"`, `"enabledAt"`,
+  `"updatedAt"`.
+  """
+  @spec get_payment_reminder(Client.t(), String.t()) :: {:ok, map()} | {:error, Error.t()}
+  def get_payment_reminder(client, id),
+    do: Transport.request(client, :get, "/companies/#{Transport.segment(id)}/payment-reminder")
+
+  @doc """
+  Turns the payment reminder on or off (`PUT /v1/companies/:id/payment-reminder`).
+
+  Off by default. When on, the customer of each NFS-e issued from then on gets
+  at most 2 e-mails with the Pix QR Code, the copia e cola and the link of the
+  note, while it is authorized and not marked paid and the company has a Pix
+  key. Params: `"enabled"`, `"daysAfterIssue"` (1 to 30,
+  `422 PAYMENT_REMINDER_DAYS_INVALID`) and `"replyTo"` (`nil` uses the e-mail
+  of the account owner; `422 PAYMENT_REMINDER_REPLY_TO_INVALID`).
+  """
+  @spec set_payment_reminder(Client.t(), String.t(), map()) :: {:ok, map()} | {:error, Error.t()}
+  def set_payment_reminder(client, id, params) when is_map(params),
+    do:
+      Transport.request(client, :put, "/companies/#{Transport.segment(id)}/payment-reminder",
+        json: params
+      )
 
   @doc "Pix key of the company (`nil` when it has none). A CPF or phone key comes masked."
   @spec get_pix_key(Client.t(), String.t()) :: {:ok, map() | nil} | {:error, Error.t()}

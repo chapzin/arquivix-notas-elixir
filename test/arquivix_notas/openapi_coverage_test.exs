@@ -23,8 +23,10 @@ defmodule ArquivixNotas.OpenapiCoverageTest do
     Credits,
     Cte,
     Customers,
+    Devices,
     DpsSequence,
     EmailPreferences,
+    ExternalInvoices,
     FiscalPortal,
     FiscalProfiles,
     Health,
@@ -34,6 +36,7 @@ defmodule ArquivixNotas.OpenapiCoverageTest do
     Integrations,
     InvoicePackage,
     Invoices,
+    NotificationPreferences,
     Plans,
     Schedules,
     ServiceCodes,
@@ -71,7 +74,18 @@ defmodule ArquivixNotas.OpenapiCoverageTest do
       "invoices_markPaid" => &Invoices.mark_paid(&1, "i1"),
       "invoices_unmarkPaid" => &Invoices.unmark_paid(&1, "i1"),
       "serviceCodes_suggest" => &ServiceCodes.suggest(&1, "sites", company_id: "c1"),
-      "companies_revenueSummary" => &Companies.revenue_summary(&1, "c1", year: 2026),
+      "companies_revenueSummary" =>
+        &Companies.revenue_summary(&1, "c1", year: 2026, origem: "externa"),
+      "companies_getPaymentReminder" => &Companies.get_payment_reminder(&1, "c1"),
+      "companies_setPaymentReminder" =>
+        &Companies.set_payment_reminder(&1, "c1", %{"enabled" => true, "daysAfterIssue" => 5}),
+      "devices_register" => &Devices.register(&1, "fcm-token", "android"),
+      "devices_delete" => &Devices.delete(&1, "d1"),
+      "notificationPreferences_get" => &NotificationPreferences.get/1,
+      "notificationPreferences_update" =>
+        &NotificationPreferences.update(&1, %{"invoiceViewed" => false}),
+      "externalInvoices_list" => &ExternalInvoices.list(&1, direction: "issued"),
+      "externalInvoices_get" => &ExternalInvoices.get(&1, "x1"),
       "cte_list" => &Cte.list(&1, company_id: "c1"),
       "cte_create" => &Cte.create(&1, %{"companyId" => "c1"}, idempotency_key: "k"),
       "cte_get" => &Cte.get(&1, "t1"),
@@ -207,7 +221,7 @@ defmodule ArquivixNotas.OpenapiCoverageTest do
       "invoices_downloadXml" => &Invoices.xml(&1, "i1"),
       "invoices_createBatch" => &Invoices.create_batch(&1, [%{"amount" => 1}]),
       "invoices_calculate" => &Invoices.calculate(&1, %{"amount" => 1}),
-      "invoices_overview" => &Invoices.overview/1,
+      "invoices_overview" => &Invoices.overview(&1, source: "all"),
       "invoices_review" => &Invoices.review(&1, "retry", ["i1"]),
       "schedules_list" => &Schedules.list/1,
       "schedules_get" => &Schedules.get(&1, "s1"),
@@ -231,9 +245,9 @@ defmodule ArquivixNotas.OpenapiCoverageTest do
                           {op["operationId"], String.upcase(method), path, op}
                         end)
 
-  test "the vendored contract is 0.5.0 with 138 operations" do
-    assert @contract["info"]["version"] == "0.5.0"
-    assert length(@contract_operations) == 138
+  test "the vendored contract is 0.6.0 with 146 operations" do
+    assert @contract["info"]["version"] == "0.6.0"
+    assert length(@contract_operations) == 146
   end
 
   test "every operationId of the contract is implemented, and nothing else is mapped" do

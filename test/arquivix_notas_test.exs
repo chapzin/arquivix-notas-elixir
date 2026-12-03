@@ -4,7 +4,7 @@ defmodule ArquivixNotasTest do
   alias ArquivixNotas.Types.Webhook
 
   test "exposes the package version" do
-    assert ArquivixNotas.version() == "0.5.0"
+    assert ArquivixNotas.version() == "0.6.0"
   end
 
   test "new/1 builds a configured client" do
@@ -40,6 +40,7 @@ defmodule ArquivixNotasTest do
                get: 2,
                get_nfe_settings: 2,
                get_nfe_settings: 3,
+               get_payment_reminder: 2,
                get_pix_key: 2,
                iterate: 1,
                iterate: 2,
@@ -48,10 +49,19 @@ defmodule ArquivixNotasTest do
                remove: 2,
                revenue_summary: 2,
                revenue_summary: 3,
+               set_payment_reminder: 3,
                set_pix_key: 3,
                update: 3,
                update_nfe_settings: 3
              ]
+
+    assert public_functions(ArquivixNotas.Resources.ExternalInvoices) ==
+             [get: 2, iterate: 1, iterate: 2, list: 1, list: 2]
+
+    assert public_functions(ArquivixNotas.Resources.Devices) == [delete: 2, register: 3]
+
+    assert public_functions(ArquivixNotas.Resources.NotificationPreferences) ==
+             [get: 1, update: 2]
 
     assert public_functions(ArquivixNotas.Resources.Certificates) ==
              [list: 2, list: 3, procurador: 2, remove: 3, upload: 4, upload: 5]

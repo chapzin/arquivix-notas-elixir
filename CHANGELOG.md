@@ -81,7 +81,7 @@ Follows the public API contract 0.3.0 (`spec/openapi.json`): all 94 operations a
   `avulsoBalance` were added, and `balance` now includes the loose notes.
 - **`Billing.plan/1`**: `usage.overage_units` and `usage.overage_amount_cents` were removed;
   `usage.avulso_balance`, `subscription.stripe_portal_available`, `stripe_subscription` and
-  `pix_subscription` were added. A workspace without a plan answers `404` with `NO_PLAN_ASSIGNED`.
+  `pix_subscription` were added. A workspace without a plan answers `404` with `ERROR_NO_PLAN_ASSIGNED`.
 - **Credits purchase preview** is now `Credits.preview_purchase/2` (`GET /credits/purchase/preview?units=N`);
   the old `POST` only answered `410`.
 - **Webhook events**: 12 types (`nfse.invoice.taker_rejected` is new). A test key can no longer reach

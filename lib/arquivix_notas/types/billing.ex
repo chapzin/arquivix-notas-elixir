@@ -25,7 +25,7 @@ defmodule ArquivixNotas.Types.Billing do
         `daily_usage`, `daily_limit`, `active_companies`,
         `max_active_companies`, `period_start`, `period_end`
 
-    A workspace without a plan answers `404` with `code: "NO_PLAN_ASSIGNED"`.
+    A workspace without a plan answers `404` with `code: "ERROR_NO_PLAN_ASSIGNED"`.
     """
     @type t :: %__MODULE__{
             plan: %{optional(String.t()) => term()},

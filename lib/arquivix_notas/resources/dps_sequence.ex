@@ -2,7 +2,7 @@ defmodule ArquivixNotas.Resources.DpsSequence do
   @moduledoc """
   DPS numbering of a company (`/v1/companies/:id/dps-sequence`), to continue
   from the last note issued in another system. Setting a number below the
-  current one fails with `DPS_NUMBER_BELOW_CURRENT`.
+  current one fails with `ERROR_DPS_NUMBER_BELOW_CURRENT`.
   """
 
   alias ArquivixNotas.{Client, Error, Transport}

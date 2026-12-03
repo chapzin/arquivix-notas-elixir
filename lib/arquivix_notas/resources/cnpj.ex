@@ -2,7 +2,7 @@ defmodule ArquivixNotas.Resources.Cnpj do
   @moduledoc """
   Registration data of a CNPJ (`GET /v1/cnpj/:cnpj`).
 
-  Errors use the codes `CNPJ_INVALID` and `CNPJ_LOOKUP_UNAVAILABLE`.
+  Errors use the codes `ERROR_CNPJ_INVALID` and `ERROR_CNPJ_LOOKUP_UNAVAILABLE`.
   """
 
   alias ArquivixNotas.{Client, Error, Transport}

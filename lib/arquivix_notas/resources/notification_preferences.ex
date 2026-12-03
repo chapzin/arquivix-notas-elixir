@@ -1,7 +1,7 @@
 defmodule ArquivixNotas.Resources.NotificationPreferences do
   @moduledoc """
   Push notices a signed-in person wants (`/v1/notification-preferences`).
-  Called with an API key the API answers `403 USER_REQUIRED`.
+  Called with an API key the API answers `403 ERROR_USER_REQUIRED`.
   """
 
   alias ArquivixNotas.{Client, Error, Transport}

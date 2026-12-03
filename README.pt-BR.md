@@ -89,12 +89,12 @@ Desligado por padrão. Ligado, o tomador de cada NFS-e emitida dali em diante re
 ```elixir
 {:ok, lembrete} =
   ArquivixNotas.Resources.Companies.set_payment_reminder(client, company_id, %{"enabled" => true, "daysAfterIssue" => 3})
-# lembrete["maxReminders"] == 2; erros PAYMENT_REMINDER_DAYS_INVALID, PAYMENT_REMINDER_REPLY_TO_INVALID
+# lembrete["maxReminders"] == 2; erros ERROR_PAYMENT_REMINDER_DAYS_INVALID, ERROR_PAYMENT_REMINDER_REPLY_TO_INVALID
 ```
 
 ## NFS-e emitidas fora (somente leitura)
 
-NFS-e que a empresa emitiu fora do Arquivix Notas (`"direction" => "issued"`) ou recebeu como tomadora (`"received"`), importadas do portal nacional. Não se cancelam nem se substituem aqui: `Invoices.cancel` ou `Invoices.substitute` com o id delas responde `409 EXTERNAL_INVOICE_READ_ONLY`. `Invoices.overview(client, source: "all")` também as mostra, como linhas de leitura com `"source" => "external"`.
+NFS-e que a empresa emitiu fora do Arquivix Notas (`"direction" => "issued"`) ou recebeu como tomadora (`"received"`), importadas do portal nacional. Não se cancelam nem se substituem aqui: `Invoices.cancel` ou `Invoices.substitute` com o id delas responde `409 ERROR_EXTERNAL_INVOICE_READ_ONLY`. `Invoices.overview(client, source: "all")` também as mostra, como linhas de leitura com `"source" => "external"`.
 
 ```elixir
 {:ok, notas} = ArquivixNotas.Resources.ExternalInvoices.iterate(client, company_id: company_id, direction: "issued", year: 2026)
@@ -103,7 +103,7 @@ Enum.each(notas, fn nota -> IO.puts("#{nota["nfseNumber"]} #{nota["amount"]}") e
 
 ## Notificações push (apps)
 
-`Devices` e `NotificationPreferences` pertencem a uma pessoa logada (sessão ou token OAuth do app): chamados com chave de API, respondem `403 USER_REQUIRED`.
+`Devices` e `NotificationPreferences` pertencem a uma pessoa logada (sessão ou token OAuth do app): chamados com chave de API, respondem `403 ERROR_USER_REQUIRED`.
 
 ```elixir
 {:ok, aparelho} = ArquivixNotas.Resources.Devices.register(client, token_fcm, "android") # o token nunca volta na resposta

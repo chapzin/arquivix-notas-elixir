@@ -106,8 +106,8 @@ defmodule ArquivixNotas.Resources.Companies do
   at most 2 e-mails with the Pix QR Code, the copia e cola and the link of the
   note, while it is authorized and not marked paid and the company has a Pix
   key. Params: `"enabled"`, `"daysAfterIssue"` (1 to 30,
-  `422 PAYMENT_REMINDER_DAYS_INVALID`) and `"replyTo"` (`nil` uses the e-mail
-  of the account owner; `422 PAYMENT_REMINDER_REPLY_TO_INVALID`).
+  `422 ERROR_PAYMENT_REMINDER_DAYS_INVALID`) and `"replyTo"` (`nil` uses the e-mail
+  of the account owner; `422 ERROR_PAYMENT_REMINDER_REPLY_TO_INVALID`).
   """
   @spec set_payment_reminder(Client.t(), String.t(), map()) :: {:ok, map()} | {:error, Error.t()}
   def set_payment_reminder(client, id, params) when is_map(params),

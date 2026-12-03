@@ -14,11 +14,11 @@ Follows the public API contract of `spec/openapi.json` (146 operations; `info.ve
 
 ### Added
 
-- Payment reminder: `Companies.get_payment_reminder/2` and `set_payment_reminder/3` (`/companies/{id}/payment-reminder`). Errors `PAYMENT_REMINDER_DAYS_INVALID` and `PAYMENT_REMINDER_REPLY_TO_INVALID`.
-- NFS-e issued elsewhere, read only: `ExternalInvoices.list`, `iterate` and `get` (`/external-invoices`). Cancelling or replacing one answers `409 EXTERNAL_INVOICE_READ_ONLY`.
+- Payment reminder: `Companies.get_payment_reminder/2` and `set_payment_reminder/3` (`/companies/{id}/payment-reminder`). Errors `ERROR_PAYMENT_REMINDER_DAYS_INVALID` and `ERROR_PAYMENT_REMINDER_REPLY_TO_INVALID`.
+- NFS-e issued elsewhere, read only: `ExternalInvoices.list`, `iterate` and `get` (`/external-invoices`). Cancelling or replacing one answers `409 ERROR_EXTERNAL_INVOICE_READ_ONLY`.
 - `Invoices.overview/2` takes `source:` (`arquivix`, `all`, `external`); the answer brings `"source"`.
 - `Companies.revenue_summary/3` takes `origem:` (`todas`, `arquivix`, `externa`); the answer brings `"origem"` and `"faturado_por_origem"`.
-- Push: `Devices.register/3` and `delete/2` (`/devices`), `NotificationPreferences.get/1` and `update/2` (`/notification-preferences`). A signed-in person only: an API key answers `403 USER_REQUIRED`.
+- Push: `Devices.register/3` and `delete/2` (`/devices`), `NotificationPreferences.get/1` and `update/2` (`/notification-preferences`). A signed-in person only: an API key answers `403 ERROR_USER_REQUIRED`.
 
 ## 0.5.0 (2026-12-03)
 

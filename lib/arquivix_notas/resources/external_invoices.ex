@@ -6,7 +6,7 @@ defmodule ArquivixNotas.Resources.ExternalInvoices do
   does not count in the revenue).
 
   They cannot be cancelled nor replaced here: `Invoices.cancel` or
-  `Invoices.substitute` with their id answers `409 EXTERNAL_INVOICE_READ_ONLY`.
+  `Invoices.substitute` with their id answers `409 ERROR_EXTERNAL_INVOICE_READ_ONLY`.
 
       {:ok, page} = ArquivixNotas.Resources.ExternalInvoices.list(client, direction: "issued", year: 2026)
   """

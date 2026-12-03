@@ -45,9 +45,9 @@ defmodule ArquivixNotas.ApiV060Test do
     assert request.url == @base <> "/companies/c1/payment-reminder"
     assert Jason.decode!(request.body) == params
 
-    expect_request(error_response(422, "PAYMENT_REMINDER_DAYS_INVALID"))
+    expect_request(error_response(422, "ERROR_PAYMENT_REMINDER_DAYS_INVALID"))
 
-    assert {:error, %Error{status: 422, code: "PAYMENT_REMINDER_DAYS_INVALID"}} =
+    assert {:error, %Error{status: 422, code: "ERROR_PAYMENT_REMINDER_DAYS_INVALID"}} =
              Companies.set_payment_reminder(client(), "c1", %{"daysAfterIssue" => 40})
   end
 
@@ -68,9 +68,9 @@ defmodule ArquivixNotas.ApiV060Test do
     assert url =~ "direction=issued"
     assert url =~ "year=2026"
 
-    expect_request(error_response(409, "EXTERNAL_INVOICE_READ_ONLY"))
+    expect_request(error_response(409, "ERROR_EXTERNAL_INVOICE_READ_ONLY"))
 
-    assert {:error, %Error{status: 409, code: "EXTERNAL_INVOICE_READ_ONLY"}} =
+    assert {:error, %Error{status: 409, code: "ERROR_EXTERNAL_INVOICE_READ_ONLY"}} =
              Invoices.cancel(client(), "x1", "erro na emissao")
   end
 
@@ -101,9 +101,9 @@ defmodule ArquivixNotas.ApiV060Test do
   end
 
   test "devices and push preferences need a person" do
-    expect_request(error_response(403, "USER_REQUIRED"))
+    expect_request(error_response(403, "ERROR_USER_REQUIRED"))
 
-    assert {:error, %Error{status: 403, code: "USER_REQUIRED"}} =
+    assert {:error, %Error{status: 403, code: "ERROR_USER_REQUIRED"}} =
              Devices.register(client(), "fcm-token", "ios")
 
     assert Jason.decode!(assert_request().body) == %{"token" => "fcm-token", "platform" => "ios"}

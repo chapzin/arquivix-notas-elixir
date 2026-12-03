@@ -4,7 +4,7 @@ defmodule ArquivixNotasTest do
   alias ArquivixNotas.Types.Webhook
 
   test "exposes the package version" do
-    assert ArquivixNotas.version() == "0.4.0"
+    assert ArquivixNotas.version() == "0.5.0"
   end
 
   test "new/1 builds a configured client" do
@@ -18,7 +18,7 @@ defmodule ArquivixNotasTest do
     events = Webhook.events()
 
     assert is_list(events)
-    assert length(events) == 50
+    assert length(events) == 51
     assert Enum.all?(events, &is_binary/1)
     assert "nfse.invoice.fiscal_discrepancy" in events
     assert "nfse.invoice.cancelled" in events
@@ -36,9 +36,11 @@ defmodule ArquivixNotasTest do
     assert public_functions(ArquivixNotas.Resources.Companies) ==
              [
                create: 2,
+               delete_pix_key: 2,
                get: 2,
                get_nfe_settings: 2,
                get_nfe_settings: 3,
+               get_pix_key: 2,
                iterate: 1,
                iterate: 2,
                list: 1,
@@ -46,6 +48,7 @@ defmodule ArquivixNotasTest do
                remove: 2,
                revenue_summary: 2,
                revenue_summary: 3,
+               set_pix_key: 3,
                update: 3,
                update_nfe_settings: 3
              ]
@@ -78,6 +81,7 @@ defmodule ArquivixNotasTest do
                list: 2,
                list_inutilizations: 2,
                list_inutilizations: 3,
+               mark_paid: 2,
                number_gaps: 2,
                number_gaps: 3,
                numbering: 2,
@@ -86,6 +90,7 @@ defmodule ArquivixNotasTest do
                overview: 2,
                pdf: 2,
                pdf: 3,
+               pix: 2,
                resubmit: 3,
                review: 3,
                send_email: 2,
@@ -93,6 +98,7 @@ defmodule ArquivixNotasTest do
                substitute: 3,
                substitute: 4,
                sync: 2,
+               unmark_paid: 2,
                validate: 2,
                validate: 3,
                xml: 2

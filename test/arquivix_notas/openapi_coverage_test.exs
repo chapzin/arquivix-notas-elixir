@@ -24,6 +24,7 @@ defmodule ArquivixNotas.OpenapiCoverageTest do
     Cte,
     Customers,
     DpsSequence,
+    EmailPreferences,
     FiscalPortal,
     FiscalProfiles,
     Health,
@@ -35,6 +36,7 @@ defmodule ArquivixNotas.OpenapiCoverageTest do
     Invoices,
     Plans,
     Schedules,
+    ServiceCodes,
     ServiceFavorites,
     ServiceTaxProfiles,
     Webhooks
@@ -59,6 +61,16 @@ defmodule ArquivixNotas.OpenapiCoverageTest do
       "companies_getNfeSettings" => &Companies.get_nfe_settings(&1, "c1", check: "sefaz"),
       "companies_updateNfeSettings" =>
         &Companies.update_nfe_settings(&1, "c1", %{"stateRegistration" => "1"}),
+      "companies_getPixKey" => &Companies.get_pix_key(&1, "c1"),
+      "companies_setPixKey" =>
+        &Companies.set_pix_key(&1, "c1", %{"type" => "cnpj", "key" => "12345678000195"}),
+      "companies_deletePixKey" => &Companies.delete_pix_key(&1, "c1"),
+      "emailPreferences_get" => &EmailPreferences.get/1,
+      "emailPreferences_update" => &EmailPreferences.update(&1, false),
+      "invoices_getPix" => &Invoices.pix(&1, "i1"),
+      "invoices_markPaid" => &Invoices.mark_paid(&1, "i1"),
+      "invoices_unmarkPaid" => &Invoices.unmark_paid(&1, "i1"),
+      "serviceCodes_suggest" => &ServiceCodes.suggest(&1, "sites", company_id: "c1"),
       "companies_revenueSummary" => &Companies.revenue_summary(&1, "c1", year: 2026),
       "cte_list" => &Cte.list(&1, company_id: "c1"),
       "cte_create" => &Cte.create(&1, %{"companyId" => "c1"}, idempotency_key: "k"),
@@ -219,9 +231,9 @@ defmodule ArquivixNotas.OpenapiCoverageTest do
                           {op["operationId"], String.upcase(method), path, op}
                         end)
 
-  test "the vendored contract is 0.4.0 with 129 operations" do
+  test "the vendored contract is 0.4.0 with 138 operations" do
     assert @contract["info"]["version"] == "0.4.0"
-    assert length(@contract_operations) == 129
+    assert length(@contract_operations) == 138
   end
 
   test "every operationId of the contract is implemented, and nothing else is mapped" do

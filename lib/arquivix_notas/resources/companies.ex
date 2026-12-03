@@ -81,6 +81,26 @@ defmodule ArquivixNotas.Resources.Companies do
     )
   end
 
+  @doc "Pix key of the company (`nil` when it has none). A CPF or phone key comes masked."
+  @spec get_pix_key(Client.t(), String.t()) :: {:ok, map() | nil} | {:error, Error.t()}
+  def get_pix_key(client, id),
+    do: Transport.request(client, :get, "/companies/#{Transport.segment(id)}/pix-key")
+
+  @doc """
+  Saves the key printed on the notes as a static Pix (no automatic
+  reconciliation). Params: `type` (cpf, cnpj, email, phone, random), `key` and
+  `declaredByOwner` (required `true` when the key is not the company CNPJ).
+  """
+  @spec set_pix_key(Client.t(), String.t(), map()) :: {:ok, map()} | {:error, Error.t()}
+  def set_pix_key(client, id, params),
+    do:
+      Transport.request(client, :put, "/companies/#{Transport.segment(id)}/pix-key", json: params)
+
+  @doc "Removes the Pix key; the notes stop carrying the Pix code."
+  @spec delete_pix_key(Client.t(), String.t()) :: {:ok, nil} | {:error, Error.t()}
+  def delete_pix_key(client, id),
+    do: Transport.request(client, :delete, "/companies/#{Transport.segment(id)}/pix-key")
+
   @doc "NF-e and NFC-e settings. Option `check` (`sefaz`) asks the SEFAZ again."
   @spec get_nfe_settings(Client.t(), String.t(), keyword()) :: {:ok, map()} | {:error, Error.t()}
   def get_nfe_settings(client, id, opts \\ []) do

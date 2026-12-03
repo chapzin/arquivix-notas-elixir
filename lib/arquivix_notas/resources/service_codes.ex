@@ -1,7 +1,7 @@
 defmodule ArquivixNotas.Resources.ServiceCodes do
   @moduledoc """
-  Service code suggestion. Preview: `GET /v1/service-codes/suggest` is not in
-  the published contract yet; until it is, the API may answer `404`.
+  National service code (cTribNac) suggestions for a description in everyday
+  words.
   """
 
   alias ArquivixNotas.{Client, Error, Transport}

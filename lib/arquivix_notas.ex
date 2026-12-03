@@ -2,7 +2,7 @@ defmodule ArquivixNotas do
   @moduledoc """
   Official Elixir SDK for the Arquivix NFS-e API.
 
-  All 129 operations of the public API contract 0.4.0 (`spec/openapi.json`),
+  All 138 operations of the public API contract 0.4.0 (`spec/openapi.json`),
   cursor pagination, envelope unwrapping and result-style errors.
 
   ## Quickstart

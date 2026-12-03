@@ -2,16 +2,16 @@
 
 **SDK em Elixir 1.16+ para a API do [Arquivix Notas](https://notas.arquivix.com).** Cadastre empresas, calcule impostos, emita notas, acompanhe por webhook e baixe PDF e XML. English: [README.md](README.md).
 
-Situação: a NFS-e está em produção. NF-e, NFC-e e CT-e funcionam por enquanto só em homologação (teste); a produção vem em breve. Regimes: MEI e Simples Nacional.
+Situação: a NFS-e está em produção. NF-e, NFC-e e CT-e funcionam por enquanto só em homologação (teste); a produção vem em breve. Regimes: MEI e Simples Nacional. Pix: estático pela chave da empresa, sem conciliação automática; a nota é marcada como paga à mão.
 
-Contrato: OpenAPI 0.4.0, 129 operações, cópia em [`spec/openapi.json`](spec/openapi.json). Toda operação tem método, e o teste de cobertura confere. A lista completa de recursos e métodos está no [README.md](README.md).
+Contrato: OpenAPI 0.4.0, 138 operações, cópia em [`spec/openapi.json`](spec/openapi.json). Toda operação tem método, e o teste de cobertura confere. A lista completa de recursos e métodos está no [README.md](README.md).
 
 ## Instalação
 
 ```bash
 def deps do
   [
-    {:arquivix_notas, "~> 0.4.0"}
+    {:arquivix_notas, "~> 0.5.0"}
   ]
 end
 ```
@@ -50,11 +50,28 @@ Cte.readiness(client, company_id)
 
 Uma chave de produção recebe `NFE_PRODUCTION_DISABLED` enquanto a produção não for liberada.
 
-## Sugestão de código de serviço (prévia)
+## Sugestão de código de serviço
 
-`ServiceCodes.suggest` segue a rota `GET /service-codes/suggest`, que ainda não está no contrato publicado; até entrar, a API pode responder `404`.
+`ServiceCodes.suggest` (`GET /service-codes/suggest`) sugere códigos nacionais de serviço (cTribNac) para uma descrição em palavras do dia a dia.
 
 ```elixir
 {:ok, s} = ArquivixNotas.Resources.ServiceCodes.suggest(client, "criação de sites", company_id: company_id)
 # hd(s["candidatos"])["cTribNac"], ["descricao"], ["confianca"]; s["aviso_mei"] para empresa MEI
+```
+
+## Receber por Pix
+
+Cadastre a chave Pix da empresa uma vez: toda nota autorizada passa a levar um Pix estático (BR Code) do valor líquido. O Pix é estático, pela chave da empresa: não há conciliação automática, e a nota é marcada como paga à mão. Chave que não é o CNPJ da empresa exige `declaredByOwner: true`.
+
+```elixir
+alias ArquivixNotas.Resources.{Companies, Invoices}
+{:ok, _key} = Companies.set_pix_key(client, empresa_id, %{"type" => "cnpj", "key" => "12345678000195"})
+{:ok, %{"copiaECola" => code, "amount" => amount}} = Invoices.pix(client, nota_id)
+{:ok, _invoice} = Invoices.mark_paid(client, nota_id) # paidAt; unmark_paid undoes it
+```
+
+## Preferências de e-mail
+
+```elixir
+{:ok, _} = ArquivixNotas.Resources.EmailPreferences.update(client, false)
 ```

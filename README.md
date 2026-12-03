@@ -8,16 +8,16 @@ Elixir SDK for the [Arquivix](https://notas.arquivix.com) NFS-e API. Register co
 - **Webhook verification in one call.** HMAC-SHA256 against the raw body, constant-time.
 - The wire format is passed through unchanged: responses are plain maps with string keys, exactly as the server sent them. Library only, no CLI.
 
-Status: NFS-e is in production. NF-e, NFC-e and CT-e work in homologação (test) only for now; production comes soon. Regimes: MEI and Simples Nacional. Em português: [README.pt-BR.md](README.pt-BR.md).
+Status: NFS-e is in production. NF-e, NFC-e and CT-e work in homologação (test) only for now; production comes soon. Regimes: MEI and Simples Nacional. Pix: each note carries a static Pix with the company key; there is no automatic reconciliation and a note is marked paid by hand. Em português: [README.pt-BR.md](README.pt-BR.md).
 
-Covers the 129 operations of the public API contract 0.4.0 (<https://notas.arquivix.com/openapi.json>). Full API reference: <https://notas.arquivix.com/en/docs>.
+Covers the 138 operations of the public API contract 0.4.0 (<https://notas.arquivix.com/openapi.json>). Full API reference: <https://notas.arquivix.com/en/docs>.
 
 ## Installation
 
 ```elixir
 def deps do
   [
-    {:arquivix_notas, "~> 0.4.0"}
+    {:arquivix_notas, "~> 0.5.0"}
   ]
 end
 ```
@@ -137,13 +137,30 @@ Invoices.number_gaps(client, "nfe", company_id: company_id)
 Cte.readiness(client, company_id)
 ```
 
-### Suggest a service code (preview)
+### Suggest a service code
 
-`ServiceCodes.suggest` follows `GET /service-codes/suggest`, which is not in the published contract yet; until it is, the API may answer `404`.
+`ServiceCodes.suggest` (`GET /service-codes/suggest`) suggests national service codes (cTribNac) for a description in everyday words.
 
 ```elixir
 {:ok, s} = ArquivixNotas.Resources.ServiceCodes.suggest(client, "criação de sites", company_id: company_id)
 # hd(s["candidatos"])["cTribNac"], ["descricao"], ["confianca"]; s["aviso_mei"] for a MEI company
+```
+
+### Receive by Pix
+
+Save the company Pix key once: every authorized note then carries a static Pix (BR Code) of its net amount. The Pix is static, by the company key: there is no automatic reconciliation, and a note is marked paid by hand. A key that is not the company CNPJ needs `declaredByOwner: true`.
+
+```elixir
+alias ArquivixNotas.Resources.{Companies, Invoices}
+{:ok, _key} = Companies.set_pix_key(client, company_id, %{"type" => "cnpj", "key" => "12345678000195"})
+{:ok, %{"copiaECola" => code, "amount" => amount}} = Invoices.pix(client, invoice_id)
+{:ok, _invoice} = Invoices.mark_paid(client, invoice_id) # paidAt; unmark_paid undoes it
+```
+
+### E-mail preferences
+
+```elixir
+{:ok, _} = ArquivixNotas.Resources.EmailPreferences.update(client, false)
 ```
 
 ### Cancel an invoice
@@ -309,9 +326,9 @@ Em português: conecte o Claude Code ou o Cursor com o comando acima e peça a n
 
 | Resource | Operations |
 |---|---|
-| `ArquivixNotas.Resources.Companies` | `create`, `list`, `iterate`, `get`, `update`, `remove`, `revenue_summary`, `get_nfe_settings`, `update_nfe_settings` |
+| `ArquivixNotas.Resources.Companies` | `create`, `list`, `iterate`, `get`, `update`, `remove`, `revenue_summary`, `get_nfe_settings`, `update_nfe_settings`, `get_pix_key`, `set_pix_key`, `delete_pix_key` |
 | `ArquivixNotas.Resources.Certificates` | `upload`, `list`, `remove`, `procurador` |
-| `ArquivixNotas.Resources.Invoices` | `create`, `create_batch`, `calculate`, `get`, `list`, `iterate`, `events`, `pdf`, `xml`, `download_url`, `send_email`, `cancel`, `substitute`, `overview`, `review`, `validate`, `get_by_external_id`, `resubmit`, `correct`, `discard`, `sync`, `event_xml`, `numbering`, `number_gaps`, `create_inutilization`, `list_inutilizations`, `inutilization_xml` |
+| `ArquivixNotas.Resources.Invoices` | `create`, `create_batch`, `calculate`, `get`, `list`, `iterate`, `events`, `pdf`, `xml`, `download_url`, `send_email`, `cancel`, `substitute`, `overview`, `review`, `validate`, `get_by_external_id`, `resubmit`, `correct`, `discard`, `sync`, `event_xml`, `numbering`, `number_gaps`, `create_inutilization`, `list_inutilizations`, `inutilization_xml`, `pix`, `mark_paid`, `unmark_paid` |
 | `ArquivixNotas.Resources.Cte` | `readiness`, `create`, `list`, `iterate`, `get`, `resubmit`, `cancel`, `correct`, `discard`, `sync`, `events`, `event_xml`, `pdf`, `xml` |
 | `ArquivixNotas.Resources.InvoicePackage` | `summary`, `download` |
 | `ArquivixNotas.Resources.Customers` | `search`, `iterate`, `get`, `update`, `remove` |
@@ -332,7 +349,8 @@ Em português: conecte o Claude Code ou o Cursor com o comando acima e peça a n
 | `ArquivixNotas.Resources.Credits` | `balance`, `plans`, `history`, `iterate_history`, `preview_purchase` |
 | `ArquivixNotas.Resources.Billing` | `plan`, `usage` |
 | `ArquivixNotas.Resources.Health` | `live` (and `ready`, which is not part of the contract) |
-| `ArquivixNotas.Resources.ServiceCodes` | `suggest` (preview, not in the published contract yet) |
+| `ArquivixNotas.Resources.ServiceCodes` | `suggest` |
+| `ArquivixNotas.Resources.EmailPreferences` | `get`, `update` |
 | `ArquivixNotas.Resources.Plans` | `list`, `get` (public price catalog, no API key), `quote` |
 
 Changing plans and the billing portal exist only in the dashboard, so they are not in the SDK. `ArquivixNotas.Types.*` documents every wire type with `defstruct` and `@type`.

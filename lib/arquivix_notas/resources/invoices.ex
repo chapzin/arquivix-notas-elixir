@@ -275,6 +275,21 @@ defmodule ArquivixNotas.Resources.Invoices do
     )
   end
 
+  @doc "Static Pix (`copiaECola`, `amount`) of the net amount of an authorized note."
+  @spec pix(Client.t(), String.t()) :: {:ok, map()} | {:error, Error.t()}
+  def pix(client, id),
+    do: Transport.request(client, :get, "/invoices/#{Transport.segment(id)}/pix")
+
+  @doc "Marks the note paid by hand (`paidAt`); nothing is reconciled automatically."
+  @spec mark_paid(Client.t(), String.t()) :: {:ok, map()} | {:error, Error.t()}
+  def mark_paid(client, id),
+    do: Transport.request(client, :post, "/invoices/#{Transport.segment(id)}/paid")
+
+  @doc "Undoes `mark_paid/2`."
+  @spec unmark_paid(Client.t(), String.t()) :: {:ok, map()} | {:error, Error.t()}
+  def unmark_paid(client, id),
+    do: Transport.request(client, :delete, "/invoices/#{Transport.segment(id)}/paid")
+
   @spec discard(Client.t(), String.t()) :: {:ok, map()} | {:error, Error.t()}
   def discard(client, id),
     do: Transport.request(client, :post, "/invoices/#{Transport.segment(id)}/discard")

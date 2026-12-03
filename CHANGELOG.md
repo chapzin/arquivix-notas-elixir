@@ -8,6 +8,21 @@ All notable changes to `arquivix_notas` are documented here.
 
 - README: "AI agents (MCP)" section with the one-line connection for Claude Code and Cursor, a sample prompt and the link to the prompt recipes.
 
+## 0.5.0 (2026-12-03)
+
+Follows the public API contract of `spec/openapi.json` (138 operations, 51 webhook events; `info.version` is still 0.4.0).
+
+### Added
+
+- Pix, static by the company key, with no automatic reconciliation (a note is marked paid by hand): `Companies.get_pix_key|set_pix_key|delete_pix_key` (`/companies/{id}/pix-key`), `Invoices.pix|mark_paid|unmark_paid` (`GET /invoices/{id}/pix`, `POST` and `DELETE /invoices/{id}/paid`).
+- E-mail preferences (`GET`/`PUT /email-preferences`, `dasMeiReminder`): `EmailPreferences.get|update`.
+- Invoice fields: maps keep `viewedAt`, `paidAt`, `explainedError` and `pendencias` as the API sends them.
+- Webhook event `nfse.invoice.viewed`.
+
+### Changed
+
+- `ServiceCodes.suggest` is part of the contract now; it is no longer a preview.
+
 ## 0.4.0
 
 Follows the API contract 0.4.0 (129 operations, `spec/openapi.json`).

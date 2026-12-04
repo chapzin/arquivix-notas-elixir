@@ -1,18 +1,23 @@
 # Changelog
 
-## Unreleased
+## 0.7.0 (2026-12-04)
+
+Follows the public API contract of `spec/openapi.json` (147 operations; `info.version` 0.7.0). Every change is additive.
 
 ### Added
 
+- Due date and reminder per NFS-e: `Invoices.set_payment_terms/4` (`client, id, due_date, reminder`) returns the invoice map (`PUT /invoices/{id}/payment-terms`, body `{dueDate, reminder}`, both required and nullable: null removes the date or follows the company reminder). Errors `409 ERROR_INVOICE_NOT_PAYABLE` and `422 ERROR_PAYMENT_DUE_DATE_INVALID`.
+- `Types.Invoice` lists `viewedAt`, `paidAt`, `paymentDueDate` (YYYY-MM-DD) and `paymentReminder` (true, false or nil).
+- `Invoices.list/2` and `iterate/2` take `payment:` (`"receivable"`, `"viewed"`, `"paid"`; NFS-e only); `overview/2` counts `"receivable"`.
+- `Invoices.pix/2` documents `"unavailable"` (`"code"`, `"message"`): why a note goes without a Pix when the amount the customer pays is in doubt.
+- INSS withholding of the service tax profiles (Simples Nacional Anexo IV): `inssWithholding`, `inssWithholdingService` and `inssWithholdingWaiver` travel in the profile maps, unchanged.
 - `Companies.revenue_summary/3` documents `"proximo_das"`: the next DAS-MEI of a MEI (`"vencimento"` YYYY-MM-DD, `"competencia"` YYYY-MM, `"adiado_por"` `"sábado"` | `"domingo"` | `"feriado nacional"` | `nil`). `nil` outside the MEI.
 
 ### Changed
 
-- The vendored contract follows the API again (`info.version` 0.6.0, 146 operations): `MunicipalityAgreement` status may be `no_national_issuer` (the municipality is not set up for the national issuers, E0039), and the descriptions of the calculation `pendencias` and of the agreement status were updated. The SDK keeps any status it does not know yet as it came. The contract notes `spec/CHANGELOG.md` and `spec/README.md` were added.
+- The vendored contract follows the API again (`info.version` 0.7.0, 147 operations): `MunicipalityAgreement` status may be `no_national_issuer` (the municipality is not set up for the national issuers, E0039), and the descriptions of the calculation `pendencias` and of the agreement status were updated. The SDK keeps any status it does not know yet as it came. The contract notes `spec/CHANGELOG.md` and `spec/README.md` were added.
 
 All notable changes to `arquivix_notas` are documented here.
-
-## Unreleased
 
 ### Docs
 

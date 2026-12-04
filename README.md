@@ -10,14 +10,14 @@ Elixir SDK for the [Arquivix](https://notas.arquivix.com) NFS-e API. Register co
 
 Status: NFS-e is in production. NF-e, NFC-e and CT-e work in homologação (test) only for now; production comes soon. Regimes: MEI and Simples Nacional. Pix: each note carries a static Pix with the company key; there is no automatic reconciliation and a note is marked paid by hand. Em português: [README.pt-BR.md](README.pt-BR.md).
 
-Covers the 146 operations of the public API contract 0.6.0 (<https://notas.arquivix.com/openapi.json>). Full API reference: <https://notas.arquivix.com/en/docs>.
+Covers the 147 operations of the public API contract 0.7.0 (<https://notas.arquivix.com/openapi.json>). Full API reference: <https://notas.arquivix.com/en/docs>.
 
 ## Installation
 
 ```elixir
 def deps do
   [
-    {:arquivix_notas, "~> 0.6.0"}
+    {:arquivix_notas, "~> 0.7.0"}
   ]
 end
 ```
@@ -162,6 +162,14 @@ alias ArquivixNotas.Resources.{Companies, Invoices}
 {:ok, _key} = Companies.set_pix_key(client, company_id, %{"type" => "cnpj", "key" => "12345678000195"})
 {:ok, %{"copiaECola" => code, "amount" => amount}} = Invoices.pix(client, invoice_id)
 {:ok, _invoice} = Invoices.mark_paid(client, invoice_id) # paidAt; unmark_paid undoes it
+```
+
+When the amount the customer pays is in doubt, the note goes without a Pix and `unavailable` says why (`code`, `message`). Each NFS-e may carry a due date and its own reminder (a null reminder follows the company setting; a null due date removes it), and the list filters what is still to receive (`payment`: `receivable`, `viewed`, `paid`; the overview counts `receivable`).
+
+```elixir
+{:ok, %{"unavailable" => nil}} = Invoices.pix(client, invoice_id) # else %{"code" => _, "message" => _}
+{:ok, _invoice} = Invoices.set_payment_terms(client, invoice_id, "2026-12-20", nil) # reminder follows the company
+{:ok, page} = Invoices.list(client, payment: "receivable")
 ```
 
 ### E-mail preferences
@@ -364,7 +372,7 @@ Em português: conecte o Claude Code ou o Cursor com o comando acima e peça a n
 |---|---|
 | `ArquivixNotas.Resources.Companies` | `create`, `list`, `iterate`, `get`, `update`, `remove`, `revenue_summary`, `get_nfe_settings`, `update_nfe_settings`, `get_pix_key`, `set_pix_key`, `delete_pix_key`, `get_payment_reminder`, `set_payment_reminder` |
 | `ArquivixNotas.Resources.Certificates` | `upload`, `list`, `remove`, `procurador` |
-| `ArquivixNotas.Resources.Invoices` | `create`, `create_batch`, `calculate`, `get`, `list`, `iterate`, `events`, `pdf`, `xml`, `download_url`, `send_email`, `cancel`, `substitute`, `overview`, `review`, `validate`, `get_by_external_id`, `resubmit`, `correct`, `discard`, `sync`, `event_xml`, `numbering`, `number_gaps`, `create_inutilization`, `list_inutilizations`, `inutilization_xml`, `pix`, `mark_paid`, `unmark_paid` |
+| `ArquivixNotas.Resources.Invoices` | `create`, `create_batch`, `calculate`, `get`, `list`, `iterate`, `events`, `pdf`, `xml`, `download_url`, `send_email`, `cancel`, `substitute`, `overview`, `review`, `validate`, `get_by_external_id`, `resubmit`, `correct`, `discard`, `sync`, `event_xml`, `numbering`, `number_gaps`, `create_inutilization`, `list_inutilizations`, `inutilization_xml`, `pix`, `mark_paid`, `unmark_paid`, `set_payment_terms` |
 | `ArquivixNotas.Resources.Cte` | `readiness`, `create`, `list`, `iterate`, `get`, `resubmit`, `cancel`, `correct`, `discard`, `sync`, `events`, `event_xml`, `pdf`, `xml` |
 | `ArquivixNotas.Resources.InvoicePackage` | `summary`, `download` |
 | `ArquivixNotas.Resources.Customers` | `search`, `iterate`, `get`, `update`, `remove` |

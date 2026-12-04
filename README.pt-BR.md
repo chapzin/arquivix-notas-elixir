@@ -4,14 +4,14 @@
 
 Situação: a NFS-e está em produção. NF-e, NFC-e e CT-e funcionam por enquanto só em homologação (teste); a produção vem em breve. Regimes: MEI e Simples Nacional. Pix: estático pela chave da empresa, sem conciliação automática; a nota é marcada como paga à mão.
 
-Contrato: OpenAPI 0.6.0, 146 operações, cópia em [`spec/openapi.json`](spec/openapi.json). Toda operação tem método, e o teste de cobertura confere. A lista completa de recursos e métodos está no [README.md](README.md).
+Contrato: OpenAPI 0.7.0, 147 operações, cópia em [`spec/openapi.json`](spec/openapi.json). Toda operação tem método, e o teste de cobertura confere. A lista completa de recursos e métodos está no [README.md](README.md).
 
 ## Instalação
 
 ```bash
 def deps do
   [
-    {:arquivix_notas, "~> 0.6.0"}
+    {:arquivix_notas, "~> 0.7.0"}
   ]
 end
 ```
@@ -75,6 +75,14 @@ alias ArquivixNotas.Resources.{Companies, Invoices}
 {:ok, _key} = Companies.set_pix_key(client, empresa_id, %{"type" => "cnpj", "key" => "12345678000195"})
 {:ok, %{"copiaECola" => code, "amount" => amount}} = Invoices.pix(client, nota_id)
 {:ok, _invoice} = Invoices.mark_paid(client, nota_id) # paidAt; unmark_paid undoes it
+```
+
+Quando o valor que o tomador paga está em dúvida, a nota vai sem Pix e `unavailable` diz por quê (`code`, `message`). Cada NFS-e pode ter vencimento e lembrete próprio (lembrete nulo segue a configuração da empresa; vencimento nulo tira a data), e a lista filtra o que falta receber (`payment`: `receivable`, `viewed`, `paid`; o overview conta `receivable`).
+
+```elixir
+{:ok, %{"unavailable" => nil}} = Invoices.pix(client, nota_id) # senão %{"code" => _, "message" => _}
+{:ok, _nota} = Invoices.set_payment_terms(client, nota_id, "2026-12-20", nil) # lembrete segue a empresa
+{:ok, pagina} = Invoices.list(client, payment: "receivable")
 ```
 
 ## Preferências de e-mail

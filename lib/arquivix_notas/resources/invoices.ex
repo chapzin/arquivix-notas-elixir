@@ -17,6 +17,9 @@ defmodule ArquivixNotas.Resources.Invoices do
           | {:to, String.t()}
           | {:external_id, String.t()}
           | {:customer_tax_id, String.t()}
+          | {:type, String.t()}
+          | {:origin, String.t()}
+          | {:payment, String.t()}
           | {:limit, pos_integer()}
           | {:cursor, String.t()}
 
@@ -97,7 +100,9 @@ defmodule ArquivixNotas.Resources.Invoices do
   Lists invoices (`GET /v1/invoices`) with cursor pagination.
 
   Filters use snake_case options (`company_id:`, `external_id:`) and are sent
-  on the wire as `companyId`, `externalId`, etc.
+  on the wire as `companyId`, `externalId`, etc. `payment:` is `"receivable"`
+  (authorized and not paid), `"viewed"` (not paid, the customer opened the
+  link) or `"paid"`; NFS-e only.
   """
   @spec list(Client.t(), [list_option()]) :: {:ok, Common.page()} | {:error, Error.t()}
   def list(client, opts \\ []) do
@@ -259,6 +264,7 @@ defmodule ArquivixNotas.Resources.Invoices do
       customerTaxId: Keyword.get(opts, :customer_tax_id),
       type: Keyword.get(opts, :type),
       origin: Keyword.get(opts, :origin),
+      payment: Keyword.get(opts, :payment),
       limit: Keyword.get(opts, :limit),
       cursor: Keyword.get(opts, :cursor)
     ]
@@ -290,7 +296,11 @@ defmodule ArquivixNotas.Resources.Invoices do
     )
   end
 
-  @doc "Static Pix (`copiaECola`, `amount`) of the net amount of an authorized note."
+  @doc """
+  Static Pix (`copiaECola`, `amount`) of an authorized note. When the amount
+  the customer pays is in doubt both are `nil` and `"unavailable"` says why
+  (`"code"`, `"message"`); otherwise `"unavailable"` is `nil`.
+  """
   @spec pix(Client.t(), String.t()) :: {:ok, map()} | {:error, Error.t()}
   def pix(client, id),
     do: Transport.request(client, :get, "/invoices/#{Transport.segment(id)}/pix")
@@ -299,6 +309,22 @@ defmodule ArquivixNotas.Resources.Invoices do
   @spec mark_paid(Client.t(), String.t()) :: {:ok, map()} | {:error, Error.t()}
   def mark_paid(client, id),
     do: Transport.request(client, :post, "/invoices/#{Transport.segment(id)}/paid")
+
+  @doc """
+  Sets the due date and the payment reminder of one NFS-e
+  (`PUT /v1/invoices/:id/payment-terms`).
+
+  `due_date` is `"YYYY-MM-DD"` or `nil` (removes it); `reminder` is `true`,
+  `false` or `nil` (follows the company setting). Both keys are always sent.
+  Errors: `409 ERROR_INVOICE_NOT_PAYABLE`, `422 ERROR_PAYMENT_DUE_DATE_INVALID`.
+  """
+  @spec set_payment_terms(Client.t(), String.t(), String.t() | nil, boolean() | nil) ::
+          {:ok, map()} | {:error, Error.t()}
+  def set_payment_terms(client, id, due_date, reminder) do
+    Transport.request(client, :put, "/invoices/#{Transport.segment(id)}/payment-terms",
+      json: %{"dueDate" => due_date, "reminder" => reminder}
+    )
+  end
 
   @doc "Undoes `mark_paid/2`."
   @spec unmark_paid(Client.t(), String.t()) :: {:ok, map()} | {:error, Error.t()}

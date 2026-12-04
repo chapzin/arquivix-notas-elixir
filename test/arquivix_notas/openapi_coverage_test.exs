@@ -73,6 +73,7 @@ defmodule ArquivixNotas.OpenapiCoverageTest do
       "invoices_getPix" => &Invoices.pix(&1, "i1"),
       "invoices_markPaid" => &Invoices.mark_paid(&1, "i1"),
       "invoices_unmarkPaid" => &Invoices.unmark_paid(&1, "i1"),
+      "invoices_setPaymentTerms" => &Invoices.set_payment_terms(&1, "i1", nil, nil),
       "serviceCodes_suggest" => &ServiceCodes.suggest(&1, "sites", company_id: "c1"),
       "companies_revenueSummary" =>
         &Companies.revenue_summary(&1, "c1", year: 2026, origem: "externa"),
@@ -245,9 +246,9 @@ defmodule ArquivixNotas.OpenapiCoverageTest do
                           {op["operationId"], String.upcase(method), path, op}
                         end)
 
-  test "the vendored contract is 0.6.0 with 146 operations" do
-    assert @contract["info"]["version"] == "0.6.0"
-    assert length(@contract_operations) == 146
+  test "the vendored contract is 0.7.0 with 147 operations" do
+    assert @contract["info"]["version"] == "0.7.0"
+    assert length(@contract_operations) == 147
   end
 
   test "every operationId of the contract is implemented, and nothing else is mapped" do

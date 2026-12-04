@@ -68,7 +68,11 @@ defmodule ArquivixNotas.Types.Invoice do
     :cancellationRequestedAt,
     :substitutesInvoiceId,
     :substitutionDescription,
-    :portalFlag
+    :portalFlag,
+    :viewedAt,
+    :paidAt,
+    :paymentDueDate,
+    :paymentReminder
   ]
 
   @type t :: %__MODULE__{
@@ -120,7 +124,14 @@ defmodule ArquivixNotas.Types.Invoice do
           substitutesInvoiceId: String.t() | nil,
           substitutionDescription: String.t() | nil,
           # "taker_rejected" | "blocked", from the national portal
-          portalFlag: String.t() | nil
+          portalFlag: String.t() | nil,
+          # receivables (NFS-e): first opening of the public link, manual paid mark
+          viewedAt: String.t() | nil,
+          paidAt: String.t() | nil,
+          # "YYYY-MM-DD", set with Invoices.set_payment_terms/4
+          paymentDueDate: String.t() | nil,
+          # true/false override the company reminder; nil follows it
+          paymentReminder: boolean() | nil
         }
 
   @typedoc """

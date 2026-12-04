@@ -83,6 +83,10 @@ defmodule ArquivixNotas.Resources.Companies do
   origins. `"limite_base"` is `"producao"`: the limit fields count only
   production (`live`) notes (with a test key they come from the production
   company with the same CNPJ, or count 0).
+
+  `"proximo_das"` is the next DAS-MEI of a MEI: `"vencimento"` (YYYY-MM-DD),
+  `"competencia"` (YYYY-MM) and `"adiado_por"` (`"sábado"`, `"domingo"`,
+  `"feriado nacional"` or `nil`); `nil` outside the MEI.
   """
   @spec revenue_summary(Client.t(), String.t(), keyword()) :: {:ok, map()} | {:error, Error.t()}
   def revenue_summary(client, id, opts \\ []) do

@@ -134,4 +134,18 @@ defmodule ArquivixNotas.ApiV050Test do
               "aviso_ano_anterior" => nil
             }} = Companies.revenue_summary(client(), "c1")
   end
+
+  test "revenue summary of a MEI carries the next DAS" do
+    das = %{"vencimento" => "2026-12-21", "competencia" => "2026-11", "adiado_por" => "domingo"}
+    expect_request(json_response(%{"data" => revenue_summary(%{"proximo_das" => das})}))
+
+    assert {:ok, %{"proximo_das" => ^das}} = Companies.revenue_summary(client(), "c1")
+  end
+
+  test "revenue summary outside the MEI has no next DAS" do
+    body = revenue_summary(%{"regime" => "Lucro Presumido", "proximo_das" => nil})
+    expect_request(json_response(%{"data" => body}))
+
+    assert {:ok, %{"proximo_das" => nil}} = Companies.revenue_summary(client(), "c1")
+  end
 end

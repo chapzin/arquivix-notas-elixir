@@ -120,6 +120,7 @@ The route allows 10 batches per minute per tenant (`429` with `Retry-After`).
 # resumo["faturado_ano"], resumo["limite_vigente"], resumo["percentual_usado"],
 # resumo["faixa"] ("ok", "atencao", "passou" or nil), resumo["por_mes"] (12 months)
 # resumo["excesso"] ("ate_20", "acima_20" or nil), resumo["excesso_efeito"], resumo["aviso_ano_anterior"] (MEI above the limit; all three null outside the MEI)
+# resumo["proximo_das"]: %{"vencimento" => "2026-12-21", "competencia" => "2026-11", "adiado_por" => "domingo"} (next DAS-MEI; nil outside the MEI)
 ```
 
 `faixa` is `"ok"`, `"atencao"` (above 80%) or `"passou"`; it is `nil` when the regime has no limit. NFS-e the company issued outside Arquivix Notas, imported from the national portal, count too: `origem:` (`"todas"`, `"arquivix"` or `"externa"`) filters `faturado_ano`, `por_mes` and the tops, `faturado_por_origem` always brings both totals, and the limit fields always add both origins.

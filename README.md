@@ -10,7 +10,7 @@ Elixir SDK for the [Arquivix](https://notas.arquivix.com) NFS-e API. Register co
 
 Status: NFS-e is in production. NF-e, NFC-e and CT-e work in homologação (test) only for now; production comes soon. Regimes: MEI and Simples Nacional. Pix: each note carries a static Pix with the company key; there is no automatic reconciliation and a note is marked paid by hand. Em português: [README.pt-BR.md](README.pt-BR.md).
 
-Covers the 147 operations of the public API contract 0.7.0 (<https://notas.arquivix.com/openapi.json>). Full API reference: <https://notas.arquivix.com/en/docs>.
+Covers the 150 operations of the public API contract 0.8.0 (<https://notas.arquivix.com/openapi.json>). Full API reference: <https://notas.arquivix.com/en/docs>.
 
 ## Installation
 
@@ -186,6 +186,24 @@ Off by default. When on, the customer of each NFS-e issued from then on gets at 
 {:ok, reminder} =
   ArquivixNotas.Resources.Companies.set_payment_reminder(client, company_id, %{"enabled" => true, "daysAfterIssue" => 3})
 # reminder["maxReminders"] == 2; errors ERROR_PAYMENT_REMINDER_DAYS_INVALID, ERROR_PAYMENT_REMINDER_REPLY_TO_INVALID
+```
+
+### Payment marks the invoice as paid
+
+A payment platform connection chooses what a paid sale does with `issueOnPayment`: `false` (the default for a new connection) marks as paid the authorized NFS-e already issued, found by the reference the platform sends or by the customer CPF/CNPJ and amount, and never issues; `true` issues an invoice per paid sale. Issuing on payment works in Test only for now; in Production it is coming soon (`409 ERROR_INTEGRATION_ISSUE_ON_PAYMENT_LOCKED`). A refund or dispute undoes the mark. `credentialHints` shows the last 4 characters of each secret you gave; a secret is never returned whole. Payments that marked no invoice (`paymentMatch` `ambiguous`, with `candidates`, or `unmatched`) wait for you to say which invoice they are for:
+
+```elixir
+alias ArquivixNotas.Resources.{IntegrationConnections, IntegrationOperations, IntegrationPayments}
+
+{:ok, conn} = IntegrationConnections.update(client, connection_id, false)
+# conn["credentialHints"] => %{"access_token" => "WXYZ"}; a secret never comes back whole
+
+{:ok, unmatched} = IntegrationPayments.list_unmatched(client, environment: "test", limit: 20)
+
+for %{"id" => id, "paymentMatch" => reason, "candidates" => [first | _]} <- unmatched do
+  # reason: "ambiguous" or "unmatched"
+  {:ok, _} = IntegrationOperations.match_payment(client, id, first["invoiceId"])
+end
 ```
 
 ### NFS-e issued elsewhere (read only)

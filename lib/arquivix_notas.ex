@@ -2,7 +2,7 @@ defmodule ArquivixNotas do
   @moduledoc """
   Official Elixir SDK for the Arquivix NFS-e API.
 
-  All 147 operations of the public API contract 0.7.0 (`spec/openapi.json`),
+  All 150 operations of the public API contract 0.8.0 (`spec/openapi.json`),
   cursor pagination, envelope unwrapping and result-style errors.
 
   ## Quickstart
@@ -48,7 +48,7 @@ defmodule ArquivixNotas do
       `InvoicePackage`, `Customers`, `Cnpj`, `ServiceFavorites`,
       `AccountantPackage`, `Schedules`, `Imports`, `FiscalProfiles`,
       `ServiceTaxProfiles`, `DpsSequence`, `FiscalPortal`, `Integrations`,
-      `IntegrationConnections`, `IntegrationOperations`, `Webhooks`
+      `IntegrationConnections`, `IntegrationOperations`, `IntegrationPayments`, `Webhooks`
       (+ `Webhooks.Deliveries`), `Credits`, `Billing`, `Health`.
     * `ArquivixNotas.Types.*` - wire types mirroring the Node SDK.
   """

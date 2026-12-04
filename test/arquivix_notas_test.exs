@@ -4,7 +4,7 @@ defmodule ArquivixNotasTest do
   alias ArquivixNotas.Types.Webhook
 
   test "exposes the package version" do
-    assert ArquivixNotas.version() == "0.7.0"
+    assert ArquivixNotas.version() == "0.8.0"
   end
 
   test "new/1 builds a configured client" do

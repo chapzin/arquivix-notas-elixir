@@ -24,7 +24,9 @@ defmodule ArquivixNotas.Resources.IntegrationConnections do
 
   @doc """
   Creates a connection. Params: `"provider"`, `"companyId"`, `"credentials"`
-  (required) and `"environment"`, `"activeFrom"` (optional).
+  (required) and `"environment"`, `"activeFrom"`, `"issueOnPayment"`
+  (optional). `"issueOnPayment" => true` issues an invoice per paid sale; in
+  live it answers 409 `ERROR_INTEGRATION_ISSUE_ON_PAYMENT_LOCKED` (coming soon).
   """
   @spec create(Client.t(), map()) :: {:ok, map()} | {:error, Error.t()}
   def create(client, params) when is_map(params) do
@@ -34,6 +36,18 @@ defmodule ArquivixNotas.Resources.IntegrationConnections do
   @doc "Reads a connection."
   @spec get(Client.t(), String.t()) :: {:ok, map()} | {:error, Error.t()}
   def get(client, id), do: Transport.request(client, :get, path(id))
+
+  @doc """
+  Chooses what a paid sale does: `false` marks as paid the invoice already
+  issued (never issues), `true` issues an invoice per paid sale. Turning it on
+  in live answers 409 `ERROR_INTEGRATION_ISSUE_ON_PAYMENT_LOCKED` (coming soon).
+  The connection carries `"issueOnPayment"` and `"credentialHints"` (last 4
+  characters of each secret, `nil` when shorter than 12; never the whole secret).
+  """
+  @spec update(Client.t(), String.t(), boolean()) :: {:ok, map()} | {:error, Error.t()}
+  def update(client, id, issue_on_payment) when is_boolean(issue_on_payment) do
+    Transport.request(client, :patch, path(id), json: %{"issueOnPayment" => issue_on_payment})
+  end
 
   @doc "Checks the credentials and identifies the external account."
   @spec validate(Client.t(), String.t()) :: {:ok, map()} | {:error, Error.t()}

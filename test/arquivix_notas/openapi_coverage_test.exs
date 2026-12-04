@@ -33,6 +33,7 @@ defmodule ArquivixNotas.OpenapiCoverageTest do
     Imports,
     IntegrationConnections,
     IntegrationOperations,
+    IntegrationPayments,
     Integrations,
     InvoicePackage,
     Invoices,
@@ -206,6 +207,11 @@ defmodule ArquivixNotas.OpenapiCoverageTest do
       "integrationOperations_completeCustomer" =>
         &IntegrationOperations.complete_customer(&1, "o1", %{"taxId" => "52998224725"}),
       "integrationOperations_retry" => &IntegrationOperations.retry(&1, "o1"),
+      "integrationOperations_matchPayment" =>
+        &IntegrationOperations.match_payment(&1, "o1", "i1"),
+      "integrationConnections_update" => &IntegrationConnections.update(&1, "c1", false),
+      "integrationPayments_listUnmatched" =>
+        &IntegrationPayments.list_unmatched(&1, environment: "test", limit: 10),
       "integrations_listProviders" => &Integrations.list_providers/1,
       "invoices_list" => &Invoices.list/1,
       "invoices_create" => &Invoices.create(&1, %{"amount" => 1}, idempotency_key: "k"),
@@ -246,9 +252,9 @@ defmodule ArquivixNotas.OpenapiCoverageTest do
                           {op["operationId"], String.upcase(method), path, op}
                         end)
 
-  test "the vendored contract is 0.7.0 with 147 operations" do
-    assert @contract["info"]["version"] == "0.7.0"
-    assert length(@contract_operations) == 147
+  test "the vendored contract is 0.8.0 with 150 operations" do
+    assert @contract["info"]["version"] == "0.8.0"
+    assert length(@contract_operations) == 150
   end
 
   test "every operationId of the contract is implemented, and nothing else is mapped" do

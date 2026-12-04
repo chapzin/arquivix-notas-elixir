@@ -1,5 +1,11 @@
 defmodule ArquivixNotas.Resources.IntegrationOperations do
-  @moduledoc "Operations (sales) received by an integration connection (`/v1/integrations/operations`)."
+  @moduledoc """
+  Operations (sales) received by an integration connection (`/v1/integrations/operations`).
+
+  A payment that marks an invoice as paid carries `"paymentMatch"` (`matched`,
+  `already_paid`, `ambiguous`, `unmatched`, `undone`; an open string, `nil` for a
+  sale that issues) and `"paidInvoiceId"`.
+  """
 
   alias ArquivixNotas.{Client, Error, Transport}
 
@@ -12,7 +18,16 @@ defmodule ArquivixNotas.Resources.IntegrationOperations do
     Transport.request(client, :patch, path(id) <> "/customer", json: params)
   end
 
-  @doc "Tries to issue the invoice of an operation again."
+  @doc """
+  Says which invoice an `ambiguous` or `unmatched` payment is for and marks it
+  as paid. Errors 409 `ERROR_PAYMENT_NOT_PENDING`, `ERROR_PAYMENT_INVOICE_INVALID`,
+  `ERROR_PAYMENT_INVOICE_ALREADY_PAID`.
+  """
+  @spec match_payment(Client.t(), String.t(), String.t()) :: {:ok, map()} | {:error, Error.t()}
+  def match_payment(client, id, invoice_id),
+    do: Transport.request(client, :post, path(id) <> "/match", json: %{"invoiceId" => invoice_id})
+
+  @doc "Tries to issue the invoice of an operation again; a payment looks for its invoice again."
   @spec retry(Client.t(), String.t()) :: {:ok, map()} | {:error, Error.t()}
   def retry(client, id), do: Transport.request(client, :post, path(id) <> "/retry")
 

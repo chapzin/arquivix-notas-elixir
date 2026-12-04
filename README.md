@@ -17,7 +17,7 @@ Covers the 150 operations of the public API contract 0.8.0 (<https://notas.arqui
 ```elixir
 def deps do
   [
-    {:arquivix_notas, "~> 0.7.0"}
+    {:arquivix_notas, "~> 0.8.0"}
   ]
 end
 ```
@@ -404,8 +404,9 @@ Em português: conecte o Claude Code ou o Cursor com o comando acima e peça a n
 | `ArquivixNotas.Resources.DpsSequence` | `get`, `set`, `check`, `confirm` |
 | `ArquivixNotas.Resources.FiscalPortal` | `status` |
 | `ArquivixNotas.Resources.Integrations` | `list_providers` |
-| `ArquivixNotas.Resources.IntegrationConnections` | `create`, `list`, `get`, `validate`, `update_credentials`, `activate`, `pause`, `disconnect`, `list_rules`, `replace_rules`, `list_events`, `list_operations` |
-| `ArquivixNotas.Resources.IntegrationOperations` | `complete_customer`, `retry`, `list_pending`, `get`, `ignore`, `resolve` |
+| `ArquivixNotas.Resources.IntegrationConnections` | `create`, `list`, `get`, `update`, `validate`, `update_credentials`, `activate`, `pause`, `disconnect`, `list_rules`, `replace_rules`, `list_events`, `list_operations` |
+| `ArquivixNotas.Resources.IntegrationOperations` | `complete_customer`, `retry`, `list_pending`, `get`, `ignore`, `resolve`, `match_payment` |
+| `ArquivixNotas.Resources.IntegrationPayments` | `list_unmatched` |
 | `ArquivixNotas.Resources.Webhooks` | `list`, `create`, `remove`, `test` |
 | `ArquivixNotas.Resources.Webhooks.Deliveries` | `list`, `iterate`, `stats`, `retry` |
 | `ArquivixNotas.Resources.Credits` | `balance`, `plans`, `history`, `iterate_history`, `preview_purchase` |

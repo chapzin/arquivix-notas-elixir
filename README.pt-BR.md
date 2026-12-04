@@ -11,7 +11,7 @@ Contrato: OpenAPI 0.8.0, 150 operações, cópia em [`spec/openapi.json`](spec/o
 ```bash
 def deps do
   [
-    {:arquivix_notas, "~> 0.7.0"}
+    {:arquivix_notas, "~> 0.8.0"}
   ]
 end
 ```

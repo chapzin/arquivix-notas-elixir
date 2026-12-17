@@ -43,7 +43,7 @@ defmodule ArquivixNotas do
 
     * `ArquivixNotas.Client` - connection/config struct.
     * `ArquivixNotas.Error` - the single error type.
-    * `ArquivixNotas.Webhooks` - `verify_signature/3` (HMAC-SHA256).
+    * `ArquivixNotas.Webhooks` - `verify_signature_v1/5` (HMAC-SHA256 with timestamp; `verify_signature/3` is deprecated).
     * `ArquivixNotas.Resources.*` - `Companies`, `Certificates`, `Invoices`,
       `InvoicePackage`, `Customers`, `Cnpj`, `ServiceFavorites`,
       `AccountantPackage`, `Schedules`, `Imports`, `FiscalProfiles`,

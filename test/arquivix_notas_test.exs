@@ -4,7 +4,7 @@ defmodule ArquivixNotasTest do
   alias ArquivixNotas.Types.Webhook
 
   test "exposes the package version" do
-    assert ArquivixNotas.version() == "0.8.0"
+    assert ArquivixNotas.version() == "0.9.0"
   end
 
   test "new/1 builds a configured client" do
@@ -30,6 +30,7 @@ defmodule ArquivixNotasTest do
     # yet loaded, so load it explicitly instead of relying on test order.
     Code.ensure_loaded!(ArquivixNotas.Webhooks)
     assert function_exported?(ArquivixNotas.Webhooks, :verify_signature, 3)
+    assert function_exported?(ArquivixNotas.Webhooks, :verify_signature_v1, 5)
   end
 
   test "resource surface matches the shared contract exactly" do

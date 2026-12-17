@@ -17,7 +17,7 @@ Covers the 150 operations of the public API contract 0.8.0 (<https://notas.arqui
 ```elixir
 def deps do
   [
-    {:arquivix_notas, "~> 0.8.0"}
+    {:arquivix_notas, "~> 0.9.0"}
   ]
 end
 ```
@@ -349,14 +349,19 @@ File.write!(file_name, pdf)
 
 ### Verify webhooks
 
+Every delivery carries `X-Arquivix-Timestamp` (Unix seconds of that attempt) and `X-Arquivix-Signature-V1: v1=<hex>`, the HMAC-SHA256 of `<timestamp>.<raw body>` with the webhook secret. `ArquivixNotas.Webhooks.verify_signature_v1/5` checks the HMAC in constant time and rejects a timestamp more than 5 minutes away from your clock (`tolerance:`, default 300 seconds), so a captured request cannot be replayed.
+
 ```elixir
-[signature] = Plug.Conn.get_req_header(conn, "x-arquivix-signature")
+[timestamp] = Plug.Conn.get_req_header(conn, "x-arquivix-timestamp")
+[signature] = Plug.Conn.get_req_header(conn, "x-arquivix-signature-v1")
 {:ok, raw_body, _conn} = Plug.Conn.read_body(conn)  # the raw bytes, not the parsed JSON
 
-if ArquivixNotas.Webhooks.verify_signature(raw_body, signature, secret) do
+if ArquivixNotas.Webhooks.verify_signature_v1(raw_body, timestamp, signature, secret) do
   # verified; deduplicate by the event id, the same event can arrive twice
 end
 ```
+
+`ArquivixNotas.Webhooks.verify_signature/3` (header `X-Arquivix-Signature: sha256=<hex>`, HMAC of the body only) is deprecated: it has no timestamp, and the API sends that header only until 2027-06-30. Move to `ArquivixNotas.Webhooks.verify_signature_v1/5`.
 
 `ArquivixNotas.Types.Webhook.events/0` lists the 12 events you can subscribe to. The `webhook.test` event is only sent by `Webhooks.test/2`.
 

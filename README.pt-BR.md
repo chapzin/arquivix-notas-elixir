@@ -11,7 +11,7 @@ Contrato: OpenAPI 0.8.0, 150 operações, cópia em [`spec/openapi.json`](spec/o
 ```bash
 def deps do
   [
-    {:arquivix_notas, "~> 0.8.0"}
+    {:arquivix_notas, "~> 0.9.0"}
   ]
 end
 ```
@@ -137,6 +137,22 @@ Enum.each(notas, fn nota -> IO.puts("#{nota["nfseNumber"]} #{nota["amount"]}") e
 {:ok, _} = ArquivixNotas.Resources.NotificationPreferences.update(client, %{"invoiceViewed" => false})
 {:ok, _} = ArquivixNotas.Resources.Devices.delete(client, aparelho["id"])
 ```
+
+## Verificar a assinatura do webhook
+
+Cada entrega traz `X-Arquivix-Timestamp` (segundos Unix daquela tentativa) e `X-Arquivix-Signature-V1: v1=<hex>`, o HMAC-SHA256 de `<timestamp>.<corpo bruto>` com o secret do webhook. `ArquivixNotas.Webhooks.verify_signature_v1/5` confere o HMAC em tempo constante e recusa um timestamp a mais de 5 minutos do seu relógio (`tolerance:`, padrão 300 segundos): assim uma requisição capturada não pode ser repetida.
+
+```elixir
+[timestamp] = Plug.Conn.get_req_header(conn, "x-arquivix-timestamp")
+[assinatura] = Plug.Conn.get_req_header(conn, "x-arquivix-signature-v1")
+{:ok, corpo, _conn} = Plug.Conn.read_body(conn)  # os bytes crus, não o JSON já lido
+
+if ArquivixNotas.Webhooks.verify_signature_v1(corpo, timestamp, assinatura, segredo) do
+  # autêntica; descarte repetidos pelo id do evento, o mesmo evento pode chegar duas vezes
+end
+```
+
+`ArquivixNotas.Webhooks.verify_signature/3` (cabeçalho `X-Arquivix-Signature: sha256=<hex>`, HMAC só do corpo) está obsoleto: não tem timestamp, e a API só manda esse cabeçalho até 30/06/2027. Passe para o `ArquivixNotas.Webhooks.verify_signature_v1/5`.
 
 ## Usar com assistentes de IA (MCP)
 
